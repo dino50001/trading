@@ -167,6 +167,18 @@ class Broker:
     def market_open(self):
         return self.trading.get_clock().is_open
 
+    def portfolio_history(self):
+        """Account value over time, straight from Alpaca (for the dashboard chart)."""
+        from alpaca.trading.requests import GetPortfolioHistoryRequest
+        out = {}
+        for key, period, tf in (("1D", "1D", "5Min"), ("1W", "1W", "1H"), ("1M", "1M", "1D"), ("ALL", "1A", "1D")):
+            try:
+                h = self.trading.get_portfolio_history(GetPortfolioHistoryRequest(period=period, timeframe=tf))
+                out[key] = [[int(t), round(float(e), 2)] for t, e in zip(h.timestamp, h.equity) if e]
+            except Exception as e:
+                log(f"history {key} failed: {e}")
+        return out
+
     def account(self):
         a = self.trading.get_account()
         return {"equity": float(a.equity), "cash": float(a.cash),
@@ -230,6 +242,10 @@ class MockBroker:
         self._pos = {"AAPL": 1500.0, "NVDA": 2200.0}
 
     def market_open(self): return True
+    def portfolio_history(self):
+        import time
+        now = int(time.time())
+        return {"1D": [[now - i * 300, 100000 + (i % 7) * 15] for i in range(60, 0, -1)]}
     def account(self): return {"equity": 100000.0, "cash": 96300.0, "buying_power": 96300.0}
 
     def positions(self):
@@ -468,6 +484,7 @@ def main():
                                    "cash": account["cash"], "spy": spy_price})
     data["positions"] = positions
     data["runs"] = data.get("runs", 0) + 1
+    data["history"] = broker.portfolio_history() or data.get("history", {})
 
     is_open = broker.market_open()
     run = {"time": now.isoformat(), "market_open": is_open, "account": account}
