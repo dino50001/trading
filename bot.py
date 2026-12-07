@@ -208,19 +208,33 @@ class Agents:
             self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 
     def _call(self, model, system, prompt, tool, max_tokens=1500):
-        """Force the model to answer through a tool so we always get clean JSON."""
+        """Ask the model to answer through a tool so we get clean JSON.
+        (Newer models don't allow *forcing* a tool, so we ask nicely and
+        fall back to reading JSON out of the text if needed.)"""
         if MOCK:
             return self._mock(tool["name"], prompt)
+        system = (system + f"\n\nAlways give your final answer by calling the `{tool['name']}` "
+                  "tool exactly once. Do not answer in plain text.")
         resp = self.client.messages.create(
-            model=model, max_tokens=max_tokens, system=system,
-            tools=[tool], tool_choice={"type": "tool", "name": tool["name"]},
+            model=model, max_tokens=max(max_tokens, 4000), system=system,
+            tools=[tool], tool_choice={"type": "auto"},
             messages=[{"role": "user", "content": prompt}])
         self.data["tokens"]["input"] += resp.usage.input_tokens
         self.data["tokens"]["output"] += resp.usage.output_tokens
+        text = ""
         for block in resp.content:
             if block.type == "tool_use":
                 return block.input
-        raise RuntimeError("model did not return a tool call")
+            if block.type == "text":
+                text += block.text
+        # fallback: model wrote JSON as text instead of calling the tool
+        start, end = text.find("{"), text.rfind("}")
+        if start != -1 and end > start:
+            try:
+                return json.loads(text[start:end + 1])
+            except ValueError:
+                pass
+        raise RuntimeError(f"model did not return a tool call (stop: {resp.stop_reason}): {text[:200]}")
 
     # --- Researcher: one per stock
     def research(self, ticker, stats, headlines):
@@ -398,12 +412,23 @@ def main():
     for r in reports:
         r["price"] = stats[r["ticker"]].get("price")
 
-    log("risk manager reviewing...")
-    risk = agents.risk(account, positions, reports)
+    failed = sum(1 for r in reports if r.get("thesis") == "research failed")
+    if failed == len(reports):
+        raise RuntimeError("every researcher failed: " + reports[0].get("key_risk", ""))
 
-    log("portfolio manager deciding...")
-    recent = data["trades"][-10:]
-    decision = agents.decide(account, positions, reports, risk, recent)
+    try:
+        log("risk manager reviewing...")
+        risk = agents.risk(account, positions, reports)
+        log("portfolio manager deciding...")
+        recent = data["trades"][-10:]
+        decision = agents.decide(account, positions, reports, risk, recent)
+    except Exception as e:
+        # save what we have so the dashboard shows the problem, then fail the run
+        run.update({"research": reports, "summary": f"AI error, no trades: {str(e)[:300]}"})
+        data["last_run"] = run
+        data["updated"] = now.isoformat()
+        save_data(data)
+        raise
 
     approved, rejected = apply_rules(decision.get("orders", []), account, positions, risk)
 
