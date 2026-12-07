@@ -1,0 +1,29 @@
+{
+  "start_equity": 100000.0,
+  "equity_history": [
+    {
+      "date": "2026-12-07",
+      "equity": 100000.0,
+      "cash": 100000.0,
+      "spy": 728.16
+    }
+  ],
+  "trades": [],
+  "positions": [],
+  "last_run": {
+    "time": "2026-12-07T13:53:45.994205+00:00",
+    "market_open": false,
+    "account": {
+      "equity": 100000.0,
+      "cash": 100000.0,
+      "buying_power": 200000.0
+    },
+    "summary": "Market closed. No trades."
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "runs": 1,
+  "updated": "2026-12-07T13:53:45.994205+00:00"
+}
