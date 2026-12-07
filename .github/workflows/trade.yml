@@ -1,10 +1,8 @@
 name: AI trading bot
 
 on:
-  schedule:
-    # Every hour at :45 from 9:45am to 2:45pm New York time (winter; 1 hour later in summer).
-    # Times below are UTC.
-    - cron: "45 14-19 * * 1-5"
+  # Started every hour by the Cloudflare worker "trading-live" (its cron trigger),
+  # because GitHub's own scheduler kept skipping runs. You can also start it by hand.
   workflow_dispatch:
     inputs:
       force_run:
