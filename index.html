@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>AI Trading Desk</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root {
     --bg: #ffffff; --soft: #f5f6f7; --line: #eceef0; --text: #111418; --dim: #6b7280; --faint: #9ca3af;
@@ -41,8 +40,7 @@
   .sub { color: var(--faint); font-size: 12px; margin-top: 6px; }
 
   /* chart */
-  .chart-wrap { position: relative; height: 250px; margin: 18px -6px 6px; cursor: grab; }
-  .chart-wrap:active { cursor: grabbing; }
+  .chart-wrap { position: relative; height: 300px; margin: 18px 0 6px; }
   .zoomhint { font-size: 11px; color: var(--faint); text-align: center; margin: -2px 0 8px; }
   .zoomhint button { border: 0; background: var(--soft); color: var(--text); font: inherit; font-weight: 600; font-size: 12px;
     padding: 4px 10px; border-radius: 99px; cursor: pointer; }
@@ -140,8 +138,8 @@
   <div class="chg num" id="today"></div>
   <div class="chg num" id="alltime" style="margin-top:2px"></div>
 
-  <div class="chart-wrap"><canvas id="chart"></canvas></div>
-  <div class="zoomhint" id="zoomhint">Pinch or scroll to zoom · drag to move</div>
+  <div class="chart-wrap" id="chart"></div>
+  <div class="zoomhint">Drag to move · scroll or pinch to zoom · drag the price numbers to stretch <button onclick="resetView()">Reset</button></div>
   <div class="ranges" id="ranges">
     <button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button><button data-r="ALL">ALL</button>
     <div class="legend"><span><i></i>Bot</span><span id="spylegend"><i class="spy"></i>Just SPY</span></div>
@@ -185,12 +183,8 @@ const cls = n => n > 0 ? "up" : n < 0 ? "down" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : new Date(t).toLocaleDateString(); };
 
-let D = null, chart = null, pie = null, range = "1D", live = null, showAll = false, intraday = [], zoom = null;
-if (window.ChartZoom) Chart.register(window.ChartZoom);
-function setZoom(z) {
-  zoom = z;
-  $("zoomhint").innerHTML = z ? `<button onclick="setZoom(null);drawChart()">Reset zoom</button>` : "Pinch or scroll to zoom · drag to move";
-}
+let D = null, pie = null, range = "1D", live = null, showAll = false, intraday = [];
+let lc = null, botS = null, spyS = null, botData = [], hovering = false, lastHead = null;
 
 fetch("data.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); })
   .then(d => { D = d; renderAll(); if (LIVE_URL) { pollLive(); setInterval(pollLive, LIVE_EVERY_MS); } })
@@ -223,12 +217,14 @@ function nextAi() {
 const when = t => t ? t.toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit"}) : "—";
 
 function headline(equity, prevClose) {
+  lastHead = [equity, prevClose];
+  if (hovering) return;
   const start = D.start_equity || equity, all = equity - start, day = equity - (prevClose || start);
   $("equity").textContent = usd(equity);
   $("today").innerHTML = `<span class="${cls(day)}">${sgnUsd(day)} (${pct(day / (prevClose || start) * 100)})</span> <span class="when">Today</span>`;
   $("alltime").innerHTML = `<span class="${cls(all)}">${sgnUsd(all)} (${pct(all / start * 100)})</span> <span class="when">All time</span>`;
   document.body.classList.toggle("isdown", all < 0);
-  if (chart) { chart.data.datasets[0].borderColor = getComputedStyle(document.body).getPropertyValue("--accent").trim(); chart.update("none"); }
+  colorChart();
 }
 
 function stats(equity, cash, spyNow) {
@@ -306,63 +302,91 @@ function fmtX(ms, key, long) {
   return d.toLocaleDateString(undefined, {month: "short", day: "numeric"});
 }
 
-function makeTicks(min, max, key) {
-  // round, local-time tick marks: whole hours for 1D, midnights for longer ranges
-  const out = [], span = max - min, M = 6e4, H = 36e5;
-  if (span <= 2 * DAY_MS) {
-    const step = [5, 10, 15, 30, 60, 120, 180, 360, 720].map(x => x * M).find(s => span / s <= 7) || 12 * H;
-    const d = new Date(min); d.setMinutes(0, 0, 0);
-    for (let t = +d; t < max; t += 5 * M) {
-      const x = new Date(t);
-      if (t > min && ((x.getHours() * 60 + x.getMinutes()) * M) % step === 0) out.push(t);
-    }
-  } else {
-    const days = span / DAY_MS, every = days <= 8 ? 1 : days <= 35 ? 7 : Math.ceil(days / 5);
-    const d = new Date(min); d.setHours(0, 0, 0, 0);
-    for (let t = +d + DAY_MS, i = 0; t < max; t += DAY_MS, i++) if (i % every === 0) out.push(t);
+// TradingView-style chart. Times are shifted to local time so the axis shows your clock.
+const toT = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4) / 1000);
+const fromT = t => { const d = new Date(t * 1000); return new Date(t * 1000 + d.getTimezoneOffset() * 6e4); };
+function asData(pts) {
+  const out = [];
+  for (const p of pts) {
+    const t = toT(p.x);
+    if (out.length && t <= out[out.length - 1].time) { out[out.length - 1].value = p.y; continue; }
+    out.push({time: t, value: p.y});
   }
-  return out.map(value => ({value}));
+  return out;
 }
-
-function tickLabel(v, span) {
-  const d = new Date(v), t = d.toLocaleTimeString(undefined, d.getMinutes() ? {hour: "numeric", minute: "2-digit"} : {hour: "numeric"});
-  if (span <= DAY_MS) return t;
-  if (span <= 2 * DAY_MS) return d.toLocaleDateString(undefined, {weekday: "short"}) + " " + t;
-  return fmtX(v, range, false);
+const UTC = {timeZone: "UTC"};
+function tickFmt(t, type) {
+  const d = new Date(t * 1000);
+  if (type >= 3) return d.toLocaleTimeString(undefined, {...UTC, hour: "numeric", minute: "2-digit"});
+  if (type === 2) return d.toLocaleDateString(undefined, {...UTC, month: "short", day: "numeric"});
+  if (type === 1) return d.toLocaleDateString(undefined, {...UTC, month: "short"});
+  return String(d.getUTCFullYear());
 }
-function saveZoom({chart: c}) {
-  const s = c.scales.x, b = c.data.datasets[0].data;
-  const full = b.length && s.min <= b[0].x + 1 && s.max >= b[b.length - 1].x - 1;
-  setZoom(full ? null : {min: s.min, max: s.max});
+function hoverFmt(t) {
+  const d = new Date(t * 1000);
+  if (range === "1D") return d.toLocaleTimeString(undefined, {...UTC, hour: "numeric", minute: "2-digit"});
+  if (range === "1W") return d.toLocaleString(undefined, {...UTC, weekday: "short", hour: "numeric", minute: "2-digit"});
+  return d.toLocaleDateString(undefined, {...UTC, weekday: "short", month: "short", day: "numeric"});
 }
-
-function drawChart() {
-  const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim();
-  const bot = seriesFor(range), spy = spyFor(range, bot);
+function colorChart() {
+  if (!botS) return;
+  const c = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#00b35c";
+  botS.applyOptions({lineColor: c, topColor: c + "33", bottomColor: c + "00", crosshairMarkerBackgroundColor: c});
+}
+function initChart() {
+  const L = LightweightCharts;
+  lc = L.createChart($("chart"), {
+    autoSize: true,
+    layout: {background: {color: "transparent"}, textColor: "#9ca3af", fontSize: 11, attributionLogo: true,
+             fontFamily: getComputedStyle(document.body).fontFamily},
+    grid: {vertLines: {visible: false}, horzLines: {color: "#f0f1f3"}},
+    rightPriceScale: {borderVisible: false, scaleMargins: {top: 0.12, bottom: 0.1}},
+    timeScale: {borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3, tickMarkFormatter: tickFmt},
+    crosshair: {mode: L.CrosshairMode.Normal,
+      vertLine: {color: "#9ca3af", style: L.LineStyle.Dashed, labelBackgroundColor: "#111418"},
+      horzLine: {color: "#9ca3af", style: L.LineStyle.Dashed, labelBackgroundColor: "#111418"}},
+    localization: {priceFormatter: p => usd(p, 0), timeFormatter: hoverFmt},
+    handleScale: {axisPressedMouseMove: {time: true, price: true}, mouseWheel: true, pinch: true},
+    handleScroll: {mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false},
+  });
+  spyS = lc.addLineSeries({color: "#c4c8cf", lineWidth: 1, lineStyle: L.LineStyle.Dashed, priceLineVisible: false,
+                           lastValueVisible: false, crosshairMarkerVisible: false});
+  botS = lc.addAreaSeries({lineWidth: 2, priceLineVisible: true, priceLineStyle: L.LineStyle.Dotted, lastValueVisible: true});
+  colorChart();
+  // hover: the big number at the top shows the value where your finger/mouse is
+  lc.subscribeCrosshairMove(param => {
+    const v = param.time !== undefined && param.seriesData && param.seriesData.get(botS);
+    if (!v || !botData.length) { if (hovering) { hovering = false; if (lastHead) headline(...lastHead); } return; }
+    hovering = true;
+    const base = botData[0].value, ch = v.value - base;
+    $("equity").textContent = usd(v.value);
+    $("today").innerHTML = `<span class="${cls(ch)}">${sgnUsd(ch)} (${pct(ch / base * 100)})</span> <span class="when">${hoverFmt(param.time)}</span>`;
+  });
+}
+function resetView() {
+  if (!lc) return;
+  lc.priceScale("right").applyOptions({autoScale: true});
+  lc.timeScale().fitContent();
+}
+function drawChart(fit) {
+  if (!window.LightweightCharts) return;
+  const first = !lc;
+  if (first) initChart();
+  const pts = seriesFor(range);
+  botData = asData(pts);
+  const spy = asData(spyFor(range, pts));
+  botS.setData(botData);
+  spyS.setData(spy);
   $("spylegend").style.display = spy.length ? "" : "none";
-  if (chart) chart.destroy();
-  chart = new Chart($("chart"), {
-    type: "line",
-    data: { datasets: [
-      { data: bot, borderColor: accent, borderWidth: 2.5, pointRadius: bot.length < 3 ? 4 : 0, pointBackgroundColor: accent,
-        pointHoverRadius: 4, cubicInterpolationMode: "monotone" },
-      { data: spy, borderColor: "#c4c8cf", borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, cubicInterpolationMode: "monotone" } ] },
-    options: { maintainAspectRatio: false, animation: false, parsing: false,
-      interaction: { mode: "nearest", axis: "x", intersect: false },
-      plugins: { legend: { display: false },
-        zoom: { limits: { x: { min: bot.length ? bot[0].x : undefined, max: bot.length ? bot[bot.length - 1].x : undefined, minRange: 15 * 6e4 } },
-                pan: { enabled: true, mode: "x", onPanComplete: saveZoom },
-                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: "x", onZoomComplete: saveZoom } },
-        tooltip: { displayColors: false, backgroundColor: "#111418", padding: 10,
-        callbacks: { title: items => items.length ? fmtX(items[0].parsed.x, range, true) : "",
-                     label: c => (c.datasetIndex ? "Just SPY: " : "Bot: ") + usd(c.parsed.y) } } },
-      scales: {
-        x: { type: "linear", min: zoom ? zoom.min : bot.length ? bot[0].x : undefined, max: zoom ? zoom.max : bot.length ? bot[bot.length - 1].x : undefined,
-             grid: { display: false }, border: { display: false },
-             afterBuildTicks: axis => { if (bot.length > 1) axis.ticks = makeTicks(axis.min, axis.max, range); },
-             ticks: { color: "#9ca3af", font: { size: 11 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16,
-                      callback: function (v) { return tickLabel(v, this.max - this.min); } } },
-        y: { display: false, grace: "10%" } } } });
+  if (fit || first) resetView();
+}
+function liveTick() {
+  if (!botS || !intraday.length) return;
+  const p = intraday[intraday.length - 1], t = toT(+p.t);
+  if (range === "1D" && botData.length && t > botData[botData.length - 1].time) {
+    botData.push({time: t, value: p.v});
+    botS.update({time: t, value: p.v});
+  } else if (range !== "1D") drawChart(false);
 }
 
 function plan() {
@@ -408,7 +432,7 @@ function trades() {
 function renderAll() {
   const hist = D.equity_history || [], last = hist[hist.length - 1] || {equity: D.start_equity, cash: D.start_equity};
   const prev = hist.length > 1 ? hist[hist.length - 2].equity : D.start_equity;
-  drawChart();
+  drawChart(true);
   headline(last.equity, prev);
   stats(last.equity, last.cash ?? 0, last.spy);
   holdings(D.positions || [], last.cash ?? 0, last.equity);
@@ -428,7 +452,7 @@ async function pollLive() {
     headline(L.equity, L.last_equity);
     stats(L.equity, L.cash, L.spy);
     holdings(L.positions, L.cash, L.equity);
-    drawChart();
+    liveTick();
     const b = $("livebadge");
     b.className = "pill " + (L.market_open ? "live" : "");
     b.textContent = L.market_open ? "Live" : "Market closed";
@@ -437,7 +461,7 @@ async function pollLive() {
 
 document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("on", x === b));
-  range = b.dataset.r; setZoom(null); drawChart();
+  range = b.dataset.r; drawChart(true);
 });
 setInterval(() => D && plan(), 30000);
 </script>
