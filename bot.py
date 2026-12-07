@@ -25,7 +25,9 @@ WATCHLIST = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSL
 RESEARCH_MODEL = os.getenv("RESEARCH_MODEL", "claude-haiku-5-5")   # researchers (cheap)
 MANAGER_MODEL = os.getenv("MANAGER_MODEL", "claude-sonnet-5-5")    # risk + portfolio manager
 
-MAX_TRADES_PER_RUN = 4        # max orders per run
+STYLE = os.getenv("STYLE", "aggressive")  # "aggressive" or "careful"
+
+MAX_TRADES_PER_RUN = 6 if STYLE == "aggressive" else 4   # max orders per run
 MAX_POSITION_PCT = 0.20       # no single stock over 20% of the account
 CASH_RESERVE_PCT = 0.10       # always keep 10% cash
 MIN_ORDER_USD = 5             # ignore tiny orders
@@ -268,6 +270,11 @@ class Agents:
                   "concentration, overtrading, chasing, and correlated bets (most tech stocks move "
                   f"together). Hard limits already enforced in code: max {MAX_POSITION_PCT:.0%} per "
                   f"stock, keep {CASH_RESERVE_PCT:.0%} cash, max {MAX_TRADES_PER_RUN} trades per run.")
+        if STYLE == "aggressive":
+            system += (" This desk runs an AGGRESSIVE strategy. Your job is to stop blow-ups, not to "
+                       "keep the desk in cash. When the account is mostly cash, allow meaningful new "
+                       "buying (roughly 20-40% of equity per run). Only put a ticker on avoid_tickers "
+                       "for an extreme red flag; ordinary weakness or a downtrend is not enough.")
         prompt = (f"Account: {json.dumps(account)}\nPositions: {json.dumps(positions)}\n"
                   f"Analyst reports: {json.dumps(reports)}\n\nSet limits for this run.")
         return self._call(MANAGER_MODEL, system, prompt, tool, 800)
@@ -285,10 +292,19 @@ class Agents:
                         "required": ["action", "ticker", "reason"]}},
                     "summary": {"type": "string", "description": "2-3 sentence summary of today"}},
                     "required": ["orders", "summary"]}}
-        system = ("You are the portfolio manager. You get analyst reports and the risk manager's "
-                  "limits, and make the final calls. Goal: beat simply holding SPY over months, "
-                  "with lower drawdowns. Trading costs you edge, so doing nothing is often right. "
-                  f"Only trade these tickers: {', '.join(WATCHLIST)}. Long only, no shorting.")
+        if STYLE == "aggressive":
+            system = ("You are the portfolio manager of an AGGRESSIVE, active desk. You get analyst "
+                      "reports and the risk manager's limits, and make the final calls. Goal: beat "
+                      "simply holding SPY. Sitting mostly in cash is a failure for this desk: aim to "
+                      "be 60-90% invested. Act on neutral-to-bullish setups, buy dips in quality "
+                      "names, and cut losers quickly (consider selling positions down more than ~5%). "
+                      "Use most of the risk manager's budget when there are reasonable setups. "
+                      f"Only trade these tickers: {', '.join(WATCHLIST)}. Long only, no shorting.")
+        else:
+            system = ("You are the portfolio manager. You get analyst reports and the risk manager's "
+                      "limits, and make the final calls. Goal: beat simply holding SPY over months, "
+                      "with lower drawdowns. Trading costs you edge, so doing nothing is often right. "
+                      f"Only trade these tickers: {', '.join(WATCHLIST)}. Long only, no shorting.")
         prompt = (f"Account: {json.dumps(account)}\nPositions: {json.dumps(positions)}\n"
                   f"Analyst reports: {json.dumps(reports)}\nRisk manager: {json.dumps(risk)}\n"
                   f"Your last 10 trades: {json.dumps(recent_trades)}\n\nWhat are today's orders?")
