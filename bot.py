@@ -32,6 +32,11 @@ MAX_POSITION_PCT = 0.20       # no single stock over 20% of the account
 CASH_RESERVE_PCT = 0.10       # always keep 10% cash
 MIN_ORDER_USD = 5             # ignore tiny orders
 BENCHMARK = "SPY"             # what we compare against
+# Market context: sector ETFs the agents look at (not traded unless also in WATCHLIST)
+SECTORS = {"XLK": "tech", "XLF": "financials", "XLE": "energy", "XLV": "healthcare",
+           "XLY": "consumer discretionary", "XLP": "consumer staples", "XLI": "industrials",
+           "XLU": "utilities", "GLD": "gold", "TLT": "long-term bonds"}
+MEMORY_RUNS = 6               # how many past runs the managers remember
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
 MOCK = os.getenv("MOCK") == "1"
@@ -48,11 +53,13 @@ def load_data():
         with open(DATA_FILE) as f:
             return json.load(f)
     return {"start_equity": None, "equity_history": [], "trades": [], "positions": [],
-            "last_run": None, "tokens": {"input": 0, "output": 0}, "runs": 0}
+            "last_run": None, "tokens": {"input": 0, "output": 0}, "runs": 0,
+            "journal": [], "last_views": {}}
 
 
 def save_data(data):
     data["trades"] = data["trades"][-500:]
+    data["journal"] = data.get("journal", [])[-60:]
     with open(DATA_FILE, "w") as f:
         json.dump(data, f, indent=2, default=str)
 
@@ -92,11 +99,57 @@ def stats_from_closes(closes):
         "change_20d_pct": pct(last, closes[-21]) if len(closes) > 20 else None,
         "sma20": sma(20),
         "sma50": sma(50),
+        "sma200": sma(200),
         "rsi14": rsi(closes),
         "volatility_20d_annual_pct": round(vol, 1),
         "high_100d": round(max(closes[-100:]), 2),
         "low_100d": round(min(closes[-100:]), 2),
+        "high_1y": round(max(closes[-252:]), 2),
     }
+
+
+# ---------------------------------------------------------------- extra market info
+def earnings_dates(tickers):
+    """Next earnings date per stock (from Yahoo Finance). ETFs have none."""
+    out = {}
+    try:
+        import yfinance as yf
+    except Exception:
+        return out
+    today = datetime.now(timezone.utc).date()
+    for t in tickers:
+        try:
+            cal = yf.Ticker(t).calendar or {}
+            dates = cal.get("Earnings Date") or []
+            nxt = min((d for d in dates if d >= today), default=None)
+            if nxt:
+                out[t] = {"date": str(nxt), "days_until": (nxt - today).days}
+        except Exception:
+            pass
+    return out
+
+
+def vix_level():
+    """VIX 'fear index' (from Yahoo Finance). ~12-15 calm, 20+ nervous, 30+ panic."""
+    try:
+        import yfinance as yf
+        h = yf.Ticker("^VIX").history(period="1mo")["Close"]
+        return {"vix": round(float(h.iloc[-1]), 2), "vix_1mo_ago": round(float(h.iloc[0]), 2)}
+    except Exception:
+        return {}
+
+
+def market_context(closes):
+    """How each sector is doing, plus the VIX."""
+    sectors = {}
+    for etf, name in SECTORS.items():
+        c = closes.get(etf, [])
+        if len(c) > 21:
+            sectors[f"{etf} ({name})"] = {"5d_pct": pct(c[-1], c[-6]), "20d_pct": pct(c[-1], c[-21]),
+                                          "above_50d_avg": c[-1] > sum(c[-50:]) / min(50, len(c))}
+    ctx = {"sectors": sectors}
+    ctx.update(vix_level())
+    return ctx
 
 
 # ---------------------------------------------------------------- broker (Alpaca)
@@ -134,7 +187,7 @@ class Broker:
         from alpaca.data.timeframe import TimeFrame
         from alpaca.data.enums import DataFeed
         req = StockBarsRequest(symbol_or_symbols=tickers, timeframe=TimeFrame.Day,
-                               start=datetime.now(timezone.utc) - timedelta(days=160),
+                               start=datetime.now(timezone.utc) - timedelta(days=380),
                                feed=DataFeed.IEX)
         bars = self.data.get_stock_bars(req)
         return {t: [b.close for b in bars.data.get(t, [])] for t in tickers}
@@ -239,7 +292,7 @@ class Agents:
         raise RuntimeError(f"model did not return a tool call (stop: {resp.stop_reason}): {text[:200]}")
 
     # --- Researcher: one per stock
-    def research(self, ticker, stats, headlines):
+    def research(self, ticker, stats, headlines, earnings=None, prev_view=None, market=None):
         tool = {"name": "report", "description": "Submit your research report.",
                 "input_schema": {"type": "object", "properties": {
                     "signal": {"type": "string", "enum": ["bullish", "neutral", "bearish"]},
@@ -250,14 +303,19 @@ class Agents:
         system = ("You are an equity research analyst at a small trading desk. Be skeptical and "
                   "concrete. Base your view only on the data given. Neutral is a fine answer.")
         prompt = (f"Ticker: {ticker}\nPrice stats (daily bars): {json.dumps(stats)}\n"
-                  f"Recent headlines: {json.dumps(headlines)}\n\n"
-                  "Give your short-term (1-4 week) view.")
+                  f"Recent headlines: {json.dumps(headlines)}\n"
+                  f"Next earnings: {json.dumps(earnings) if earnings else 'none in calendar (or ETF)'}\n"
+                  f"Market context: {json.dumps(market or {})}\n"
+                  f"Your previous view on {ticker}: {json.dumps(prev_view) if prev_view else 'none yet'}\n\n"
+                  "Give your short-term (1-4 week) view. If you had a previous view, only change it if "
+                  "something material changed (price broke a level, news, earnings) and say what changed. "
+                  "Earnings within ~5 days means a big move either way: factor that into confidence.")
         out = self._call(RESEARCH_MODEL, system, prompt, tool, 600)
         out["ticker"] = ticker
         return out
 
     # --- Risk Manager
-    def risk(self, account, positions, reports):
+    def risk(self, account, positions, reports, market=None, journal=None, earnings=None):
         tool = {"name": "risk_review", "description": "Submit risk review.",
                 "input_schema": {"type": "object", "properties": {
                     "risk_level": {"type": "string", "enum": ["low", "medium", "high"]},
@@ -276,11 +334,15 @@ class Agents:
                        "buying (roughly 20-40% of equity per run). Only put a ticker on avoid_tickers "
                        "for an extreme red flag; ordinary weakness or a downtrend is not enough.")
         prompt = (f"Account: {json.dumps(account)}\nPositions: {json.dumps(positions)}\n"
-                  f"Analyst reports: {json.dumps(reports)}\n\nSet limits for this run.")
+                  f"Analyst reports: {json.dumps(reports)}\n"
+                  f"Market context (sectors, VIX): {json.dumps(market or {})}\n"
+                  f"Upcoming earnings: {json.dumps(earnings or {})}\n"
+                  f"Your desk's recent runs (oldest first): {json.dumps(journal or [])}\n\n"
+                  "Set limits for this run. Be consistent with recent runs unless conditions changed.")
         return self._call(MANAGER_MODEL, system, prompt, tool, 800)
 
     # --- Portfolio Manager (final say)
-    def decide(self, account, positions, reports, risk, recent_trades):
+    def decide(self, account, positions, reports, risk, recent_trades, market=None, journal=None, earnings=None):
         tool = {"name": "decide", "description": "Submit today's orders.",
                 "input_schema": {"type": "object", "properties": {
                     "orders": {"type": "array", "items": {"type": "object", "properties": {
@@ -290,7 +352,8 @@ class Agents:
                         "sell_percent": {"type": "number", "description": "for sells, 1-100"},
                         "reason": {"type": "string"}},
                         "required": ["action", "ticker", "reason"]}},
-                    "summary": {"type": "string", "description": "2-3 sentence summary of today"}},
+                    "summary": {"type": "string", "description": "2-3 sentence summary of today"},
+                    "plan": {"type": "string", "description": "your plan for the next few runs, e.g. what would make you buy or sell"}},
                     "required": ["orders", "summary"]}}
         if STYLE == "aggressive":
             system = ("You are the portfolio manager of an AGGRESSIVE, active desk. You get analyst "
@@ -307,7 +370,13 @@ class Agents:
                       f"Only trade these tickers: {', '.join(WATCHLIST)}. Long only, no shorting.")
         prompt = (f"Account: {json.dumps(account)}\nPositions: {json.dumps(positions)}\n"
                   f"Analyst reports: {json.dumps(reports)}\nRisk manager: {json.dumps(risk)}\n"
-                  f"Your last 10 trades: {json.dumps(recent_trades)}\n\nWhat are today's orders?")
+                  f"Your last 10 trades: {json.dumps(recent_trades)}\n"
+                  f"Market context (sectors, VIX): {json.dumps(market or {})}\n"
+                  f"Upcoming earnings: {json.dumps(earnings or {})}\n"
+                  f"Your recent runs and plans (oldest first): {json.dumps(journal or [])}\n\n"
+                  "Stick to your plan from recent runs unless something material changed; don't "
+                  "reverse a trade from the last day without a clear reason. Be careful holding big "
+                  "positions into earnings. What are today's orders?")
         return self._call(MANAGER_MODEL, system, prompt, tool, 1500)
 
     def _mock(self, name, prompt):
@@ -387,7 +456,7 @@ def main():
 
     account = broker.account()
     positions = broker.positions()
-    closes = broker.closes(WATCHLIST if BENCHMARK in WATCHLIST else WATCHLIST + [BENCHMARK])
+    closes = broker.closes(list(dict.fromkeys(WATCHLIST + [BENCHMARK] + list(SECTORS))))
     spy_price = closes.get(BENCHMARK, [None])[-1] if closes.get(BENCHMARK) else None
 
     # equity history: one point per day (latest run wins)
@@ -414,11 +483,16 @@ def main():
     agents = Agents(data)
     news = broker.news(WATCHLIST)
     stats = {t: stats_from_closes(closes.get(t, [])) for t in WATCHLIST}
+    market = {} if MOCK else market_context(closes)
+    earnings = {} if MOCK else earnings_dates(WATCHLIST)
+    journal = data.get("journal", [])[-MEMORY_RUNS:]
+    views = data.get("last_views", {})
+    log(f"market: VIX {market.get('vix')}, {len(market.get('sectors', {}))} sectors, earnings: {earnings}")
 
     log(f"researchers analyzing {len(WATCHLIST)} stocks...")
     def safe_research(t):
         try:
-            return agents.research(t, stats[t], news.get(t, []))
+            return agents.research(t, stats[t], news.get(t, []), earnings.get(t), views.get(t), market)
         except Exception as e:
             log(f"research failed for {t}: {e}")
             return {"ticker": t, "signal": "neutral", "confidence": 0,
@@ -434,10 +508,10 @@ def main():
 
     try:
         log("risk manager reviewing...")
-        risk = agents.risk(account, positions, reports)
+        risk = agents.risk(account, positions, reports, market, journal, earnings)
         log("portfolio manager deciding...")
         recent = data["trades"][-10:]
-        decision = agents.decide(account, positions, reports, risk, recent)
+        decision = agents.decide(account, positions, reports, risk, recent, market, journal, earnings)
     except Exception as e:
         # save what we have so the dashboard shows the problem, then fail the run
         run.update({"research": reports, "summary": f"AI error, no trades: {str(e)[:300]}"})
@@ -464,7 +538,21 @@ def main():
         log(f"BLOCKED {o.get('action')} {o.get('ticker')}: {o['rejected_because']}")
 
     run.update({"research": reports, "risk": risk, "summary": decision.get("summary"),
+                "plan": decision.get("plan"), "market": market, "earnings": earnings,
                 "approved": approved, "rejected": rejected})
+    # memory for next time
+    data.setdefault("journal", []).append({
+        "time": now.isoformat(timespec="minutes"), "equity": account["equity"],
+        "summary": decision.get("summary"), "plan": decision.get("plan"),
+        "risk": {k: risk.get(k) for k in ("risk_level", "max_new_buys_usd", "avoid_tickers")},
+        "orders": [f"{o['action']} {o['ticker']} " + (f"${o.get('amount_usd')}" if o["action"] == "buy"
+                   else f"{o.get('sell_percent')}%") for o in approved]})
+    data.setdefault("last_views", {})
+    for r in reports:
+        if r.get("thesis") != "research failed":
+            data["last_views"][r["ticker"]] = {"time": now.isoformat(timespec="minutes"),
+                                               "signal": r.get("signal"), "confidence": r.get("confidence"),
+                                               "price": r.get("price"), "thesis": r.get("thesis")}
     data["last_run"] = run
     data["updated"] = now.isoformat()
     save_data(data)
