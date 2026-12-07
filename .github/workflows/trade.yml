@@ -2,10 +2,9 @@ name: AI trading bot
 
 on:
   schedule:
-    # Times are UTC. New York times shown for winter (add 1 hour in summer).
-    - cron: "45 14 * * 1-5"   # 9:45am - after the open
-    - cron: "30 17 * * 1-5"   # 12:30pm - midday
-    - cron: "45 19 * * 1-5"   # 2:45pm - before the close
+    # Every hour at :45 from 9:45am to 2:45pm New York time (winter; 1 hour later in summer).
+    # Times below are UTC.
+    - cron: "45 14-19 * * 1-5"
   workflow_dispatch:
     inputs:
       force_run:
