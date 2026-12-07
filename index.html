@@ -161,6 +161,9 @@ function render(d) {
   // latest run
   const r = d.last_run || {};
   let s = `<div>${esc(r.summary || "—")}</div>`;
+  if (r.plan) s += `<div style="margin-top:10px"><b>Plan:</b> ${esc(r.plan)}</div>`;
+  if (r.market && r.market.vix) s += `<div class="blocked" style="margin-top:10px">VIX ${r.market.vix}` +
+    (r.earnings && Object.keys(r.earnings).length ? ` · Earnings soon: ` + Object.entries(r.earnings).map(([t, e]) => `${esc(t)} in ${e.days_until}d`).join(", ") : "") + `</div>`;
   if (r.risk) s += `<div style="margin-top:10px"><b>Risk manager (${esc(r.risk.risk_level)}):</b> ${esc(r.risk.notes)}</div>`;
   if (r.rejected && r.rejected.length) s += `<div class="blocked" style="margin-top:10px">Blocked by hard rules: ` +
     r.rejected.map(o => `${esc(o.action)} ${esc(o.ticker)} (${esc(o.rejected_because)})`).join(" · ") + `</div>`;
