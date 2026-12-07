@@ -39,7 +39,7 @@
   .sub { color: var(--faint); font-size: 12px; margin-top: 6px; }
 
   /* chart */
-  .chart-wrap { position: relative; height: 230px; margin: 18px -6px 6px; }
+  .chart-wrap { position: relative; height: 250px; margin: 18px -6px 6px; }
   .ranges { display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
   .ranges button { border: 0; background: none; font: inherit; font-weight: 600; font-size: 13px; color: var(--dim);
     padding: 6px 12px; border-radius: 99px; cursor: pointer; }
@@ -133,7 +133,7 @@
 
   <div class="chart-wrap"><canvas id="chart"></canvas></div>
   <div class="ranges" id="ranges">
-    <button data-r="1">1D</button><button data-r="7">1W</button><button data-r="30">1M</button><button data-r="0">ALL</button>
+    <button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button><button data-r="ALL">ALL</button>
     <div class="legend"><span><i></i>Bot</span><span id="spylegend"><i class="spy"></i>Just SPY</span></div>
   </div>
 
@@ -175,11 +175,10 @@ const cls = n => n > 0 ? "up" : n < 0 ? "down" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : new Date(t).toLocaleDateString(); };
 
-let D = null, chart = null, pie = null, range = 0, live = null, showAll = false, intraday = [];
+let D = null, chart = null, pie = null, range = "1D", live = null, showAll = false, intraday = [];
 
 fetch("data.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); })
-  .then(d => { D = d; range = (d.equity_history || []).length < 5 ? 1 : 0;
-    document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("on", +x.dataset.r === range)); renderAll(); if (LIVE_URL) { pollLive(); setInterval(pollLive, LIVE_EVERY_MS); } })
+  .then(d => { D = d; renderAll(); if (LIVE_URL) { pollLive(); setInterval(pollLive, LIVE_EVERY_MS); } })
   .catch(() => { $("plan").innerHTML = `<div class="empty">No data yet. Run the bot once (GitHub → Actions → Run workflow).</div>`; });
 
 // Next scheduled run: weekdays at :45, 14:45–20:45 UTC (Cloudflare timer)
@@ -240,57 +239,77 @@ function holdings(pos, cash, equity) {
   }).join("") : `<div class="empty">All cash right now.</div>`;
 }
 
-function todaySeries() {
-  // today's points: each bot run (journal) + every live update seen while the page is open
-  const day = new Date().toDateString();
-  const pts = (D.journal || []).filter(j => new Date(j.time).toDateString() === day).map(j => ({t: new Date(j.time), v: j.equity}));
-  return pts.concat(intraday).sort((a, b) => a.t - b.t);
+// Chart: real account history from Alpaca (saved by the bot each run) + live updates since then
+const DAY_MS = 864e5;
+function seriesFor(key) {
+  let pts = ((D.history || {})[key] || []).map(([t, v]) => ({x: t * 1000, y: v}));
+  if (!pts.length) {   // older data without Alpaca history: fall back to what we have
+    pts = key === "1D"
+      ? (D.journal || []).filter(j => Date.now() - new Date(j.time) < DAY_MS).map(j => ({x: +new Date(j.time), y: j.equity}))
+      : (D.equity_history || []).map(h => ({x: Date.parse(h.date + "T21:00:00Z"), y: h.equity}));
+  }
+  const lastX = pts.length ? pts[pts.length - 1].x : 0;
+  const tail = intraday.filter(p => +p.t > lastX).map(p => ({x: +p.t, y: p.v}));
+  if (key === "1D") pts = pts.concat(tail);
+  else if (tail.length) pts.push(tail[tail.length - 1]);
+  const keep = {"1D": DAY_MS, "1W": 7 * DAY_MS, "1M": 31 * DAY_MS, "ALL": Infinity}[key];
+  const newest = pts.length ? pts[pts.length - 1].x : Date.now();
+  return pts.filter(p => newest - p.x <= keep).sort((a, b) => a.x - b.x);
+}
+
+function spyFor(key, bot) {
+  if (key === "1D" || key === "1W" || !bot.length) return [];
+  const hist = D.equity_history || [], first = hist[0] || {}, start = D.start_equity;
+  if (!first.spy || !start) return [];
+  const pts = hist.filter(h => h.spy).map(h => ({x: Date.parse(h.date + "T21:00:00Z"), y: start * h.spy / first.spy}));
+  if (live && live.spy && pts.length) pts[pts.length - 1] = {x: bot[bot.length - 1].x, y: start * live.spy / first.spy};
+  return pts.filter(p => p.x >= bot[0].x - DAY_MS);
+}
+
+function fmtX(ms, key, long) {
+  const d = new Date(ms);
+  if (key === "1D") return d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"});
+  if (key === "1W") return d.toLocaleDateString(undefined, {weekday: "short"}) + (long ? " " + d.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}) : "");
+  return d.toLocaleDateString(undefined, {month: "short", day: "numeric"});
+}
+
+function makeTicks(min, max, key) {
+  // round, local-time tick marks: whole hours for 1D, midnights for longer ranges
+  const out = [], span = max - min, H = 36e5;
+  if (key === "1D") {
+    const step = span <= 7 * H ? H : 2 * H, d = new Date(min); d.setMinutes(0, 0, 0);
+    for (let t = +d + H; t < max; t += H) if (new Date(t).getHours() % (step / H) === 0) out.push(t);
+  } else {
+    const days = span / DAY_MS, every = days <= 8 ? 1 : days <= 35 ? 7 : Math.ceil(days / 5);
+    const d = new Date(min); d.setHours(0, 0, 0, 0);
+    for (let t = +d + DAY_MS, i = 0; t < max; t += DAY_MS, i++) if (i % every === 0) out.push(t);
+  }
+  return out.map(value => ({value}));
 }
 
 function drawChart() {
   const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim();
-  if (range === 1) {
-    const pts = todaySeries();
-    $("spylegend").style.display = "none";
-    const labels = pts.map(p => p.t.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}));
-    const bot = pts.map(p => p.v);
-    if (chart) { chart.destroy(); chart = null; }
-    chart = new Chart($("chart"), { type: "line",
-      data: { labels, datasets: [{ data: bot, borderColor: accent, borderWidth: 2.5, pointRadius: pts.length < 3 ? 4 : 0, pointBackgroundColor: accent, cubicInterpolationMode: "monotone" },
-                                 { data: [], borderWidth: 0 }] },
-      options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: false }, tooltip: { displayColors: false, backgroundColor: "#111418", padding: 10,
-          callbacks: { label: c => "Bot: " + usd(c.parsed.y) } } },
-        scales: { x: { display: false }, y: { display: false, grace: "10%" } } } });
-    return;
-  }
-  $("spylegend").style.display = "";
-  if (chart && chart.__intraday !== false) { chart.destroy(); chart = null; }
-  const hist = (D.equity_history || []).slice();
-  const today = new Date().toISOString().slice(0, 10);
-  if (live) {
-    if (!hist.length || hist[hist.length - 1].date !== today) hist.push({date: today, equity: live.equity, spy: live.spy});
-    else hist[hist.length - 1] = {...hist[hist.length - 1], equity: live.equity, spy: live.spy || hist[hist.length - 1].spy};
-  }
-  const view = range ? hist.slice(-range) : hist;
-  const first = hist[0] || {}, start = D.start_equity || (view[0] || {}).equity;
-  const labels = view.map(h => new Date(h.date + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"}));
-  const bot = view.map(h => h.equity), spy = view.map(h => first.spy && h.spy ? start * h.spy / first.spy : null);
-  if (!chart) {
-    chart = new Chart($("chart"), {
-      type: "line",
-      data: { labels, datasets: [
-        { data: bot, borderColor: accent, borderWidth: 2.5, pointRadius: view.length < 3 ? 4 : 0, pointBackgroundColor: accent, cubicInterpolationMode: "monotone", fill: false },
-        { data: spy, borderColor: "#c4c8cf", borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, cubicInterpolationMode: "monotone" } ] },
-      options: { maintainAspectRatio: false, animation: { duration: 300 }, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: false }, tooltip: { displayColors: false, backgroundColor: "#111418", padding: 10,
-          callbacks: { label: c => (c.datasetIndex ? "Just SPY: " : "Bot: ") + usd(c.parsed.y) } } },
-        scales: { x: { display: false }, y: { display: false, grace: "10%" } } } });
-    chart.__intraday = false;
-  } else {
-    chart.data.labels = labels; chart.data.datasets[0].data = bot; chart.data.datasets[1].data = spy;
-    chart.data.datasets[0].pointRadius = view.length < 3 ? 4 : 0; chart.update("none");
-  }
+  const bot = seriesFor(range), spy = spyFor(range, bot);
+  $("spylegend").style.display = spy.length ? "" : "none";
+  if (chart) chart.destroy();
+  chart = new Chart($("chart"), {
+    type: "line",
+    data: { datasets: [
+      { data: bot, borderColor: accent, borderWidth: 2.5, pointRadius: bot.length < 3 ? 4 : 0, pointBackgroundColor: accent,
+        pointHoverRadius: 4, cubicInterpolationMode: "monotone" },
+      { data: spy, borderColor: "#c4c8cf", borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, cubicInterpolationMode: "monotone" } ] },
+    options: { maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, backgroundColor: "#111418", padding: 10,
+        callbacks: { title: items => items.length ? fmtX(items[0].parsed.x, range, true) : "",
+                     label: c => (c.datasetIndex ? "Just SPY: " : "Bot: ") + usd(c.parsed.y) } } },
+      scales: {
+        x: { type: "linear", min: bot.length ? bot[0].x : undefined, max: bot.length ? bot[bot.length - 1].x : undefined,
+             grid: { display: false }, border: { display: false },
+             afterBuildTicks: axis => { if (bot.length > 1) axis.ticks = makeTicks(bot[0].x, bot[bot.length - 1].x, range); },
+             ticks: { color: "#9ca3af", font: { size: 11 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16,
+                      callback: v => range === "1D" ? new Date(v).toLocaleTimeString(undefined, {hour: "numeric"}) : fmtX(v, range, false) } },
+        y: { display: false, grace: "10%" } } } });
 }
 
 function plan() {
@@ -360,7 +379,7 @@ async function pollLive() {
 
 document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("on", x === b));
-  range = +b.dataset.r; drawChart();
+  range = b.dataset.r; drawChart();
 });
 setInterval(() => D && plan(), 30000);
 </script>
