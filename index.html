@@ -82,6 +82,9 @@
   .row { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border-bottom: 0; }
   .row .t { font-weight: 700; }
+  .kind { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; background: var(--bg); color: var(--dim); }
+  .kind.ai { background: #ede9fe; color: #6d28d9; }
+  .chip.good { background: var(--upsoft); color: var(--up); } .chip.bad { background: #fee2e2; color: #b91c1c; }
   .row .q { font-size: 12px; color: var(--dim); }
   .row .r { margin-left: auto; text-align: right; }
   .row .val { font-weight: 600; }
@@ -191,6 +194,22 @@ function nextRun() {
   return null;
 }
 
+function etParts(t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(t).map(x => [x.type, x.value]));
+  return {date: `${p.year}-${p.month}-${p.day}`, mins: +p.hour * 60 + +p.minute};
+}
+function nextAi() {
+  const d = new Date(); d.setUTCSeconds(0, 0);
+  for (let i = 0; i < 60 * 24 * 8; i += 1) {
+    const t = new Date(d.getTime() + i * 60000), h = t.getUTCHours(), day = t.getUTCDay();
+    if (t.getUTCMinutes() !== 45 || h < 14 || h > 20 || day < 1 || day > 5 || t <= new Date()) continue;
+    const e = etParts(t);
+    if (e.mins >= 10 * 60 + 30 && e.date !== D.last_ai_date) return t;
+  }
+  return null;
+}
+const when = t => t ? t.toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit"}) : "—";
+
 function headline(equity, prevClose) {
   const start = D.start_equity || equity, all = equity - start, day = equity - (prevClose || start);
   $("equity").textContent = usd(equity);
@@ -233,7 +252,9 @@ function holdings(pos, cash, equity) {
   $("positions").innerHTML = sorted.length ? sorted.map(p => {
     const price = p.current_price || (p.qty ? p.market_value / p.qty : 0);
     const chg = p.change_today_pct ?? p.unrealized_pl_pct;
-    return `<div class="row"><div><div class="t">${esc(p.ticker)}</div><div class="q num">${(+p.qty).toFixed(2)} shares · ${usd(price)}</div></div>
+    const core = D.strategy && D.strategy.core && p.ticker in D.strategy.core, stop = (D.stops || {})[p.ticker];
+    const tag = D.strategy ? `<span class="kind ${core ? "" : "ai"}">${core ? "Core" : "AI pick"}</span>` : "";
+    return `<div class="row"><div><div class="t">${esc(p.ticker)}${tag}</div><div class="q num">${(+p.qty).toFixed(2)} shares · ${usd(price)}${stop && stop.stop_price ? " · stop " + usd(stop.stop_price) : ""}</div></div>
       <div class="r"><div class="val num">${usd(p.market_value)}</div><div class="q num ${cls(p.unrealized_pl)}">${sgnUsd(p.unrealized_pl)} total</div></div>
       <span class="badge num ${cls(chg)}" title="${p.change_today_pct !== undefined ? "today" : "since bought"}">${pct(chg)}</span></div>`;
   }).join("") : `<div class="empty">All cash right now.</div>`;
@@ -313,27 +334,32 @@ function drawChart() {
 }
 
 function plan() {
-  const r = D.last_run || {}, nr = nextRun();
-  const nextTxt = nr ? "Next check " + nr.toLocaleString(undefined, {weekday: "short", hour: "numeric", minute: "2-digit"}) : "";
+  const r = D.last_ai || D.last_run || {}, nr = nextRun();
+  const nextTxt = D.strategy ? `Next AI decision ${when(nextAi())} · safety check ${when(nr)}` : (nr ? "Next check " + when(nr) : "");
   const chips = [];
+  const g = D.regime, tr = D.trend || {};
+  if (g) chips.push(g.risk_on ? `<span class="chip good">Market trend: up ✓</span>` : `<span class="chip bad">Market trend: down · no new stock buys</span>`);
+  const off = Object.keys(tr).filter(t => !tr[t].on);
+  if (D.strategy && off.length) chips.push(`In cash (below 200-day avg): ${off.map(esc).join(", ")}`);
   if (r.risk) chips.push(`Risk: ${esc(r.risk.risk_level)}`);
   if (r.market && r.market.vix) chips.push(`VIX ${r.market.vix}`);
   if (r.earnings) Object.entries(r.earnings).filter(([, e]) => e.days_until <= 14).forEach(([t, e]) => chips.push(`${esc(t)} earnings in ${e.days_until}d`));
   if (r.risk && r.risk.avoid_tickers && r.risk.avoid_tickers.length) chips.push("Avoiding " + r.risk.avoid_tickers.map(esc).join(", "));
   $("plan").innerHTML = `
-    <div class="head"><span class="tag">${r.time ? "Last run " + ago(r.time) : "Latest"}</span><span class="next">${nextTxt}</span></div>
+    <div class="head"><span class="tag">${r.time ? (D.last_ai ? "AI decided " : "Last run ") + ago(r.time) : "Latest"}</span><span class="next">${nextTxt}</span></div>
     <p>${esc(r.summary || "No run yet.")}</p>
     ${r.plan ? `<div class="nextmove"><b>WHAT IT'S WATCHING FOR</b>${esc(r.plan)}</div>` : ""}
-    ${chips.length ? `<div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>` : ""}`;
+    ${chips.length ? `<div class="chips">${chips.map(c => c.startsWith("<span") ? c : `<span class="chip">${c}</span>`).join("")}</div>` : ""}
+    ${D.strategy ? `<div class="chips"><span class="chip">${Math.round(Object.values(D.strategy.core).reduce((a, b) => a + b, 0) * 100)}% core ETFs, run by code</span><span class="chip">${Math.round(D.strategy.ai_sleeve_pct * 100)}% AI stock picks</span><span class="chip">${D.strategy.trail_pct}% trailing stops</span>${D.last_run && D.last_run.kind === "check" ? `<span class="chip">Safety check ${ago(D.last_run.time)}</span>` : ""}</div>` : ""}`;
 }
 
 function reports() {
-  const reps = (D.last_run || {}).research || [];
+  const reps = (D.last_ai || D.last_run || {}).research || [];
   $("reports").innerHTML = reps.length ? reps.map(x => `<details>
       <summary><span class="t">${esc(x.ticker)}</span><span class="p num">${x.price ? usd(x.price) : ""}</span>
       <span class="sig ${esc(x.signal)}">${esc(x.signal)} · ${Math.round((x.confidence || 0) * 100)}%</span></summary>
       <p>${esc(x.thesis)}</p><p class="risk">Risk: ${esc(x.key_risk)}</p></details>`).join("")
-    : `<div class="empty">No research on the last run (market was closed).</div>`;
+    : `<div class="empty">No research yet. The AI runs once a day after 10:30am ET.</div>`;
 }
 
 function trades() {
