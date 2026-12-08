@@ -270,9 +270,9 @@ function holdings(pos, cash, equity) {
 
 // Chart: real account history from Alpaca (saved by the bot each run) + live updates since then
 const DAY_MS = 864e5;
-// One point per 5 minutes (1D), per hour (1W) or per day (1M/ALL), like real trading charts.
+// One point per minute (1D), per hour (1W) or per day (1M/ALL), like real trading charts.
 // Past points come from Alpaca's real history; only the newest point moves live.
-const STEP = {"1D": 5 * 6e4, "1W": 36e5};
+const STEP = {"1D": 6e4, "1W": 36e5};
 function bucket(x, key) {
   if (STEP[key]) return Math.floor(x / STEP[key]) * STEP[key];
   const d = new Date(x); d.setHours(0, 0, 0, 0); return +d;

@@ -212,7 +212,7 @@ class Broker:
         """Account value over time, straight from Alpaca (for the dashboard chart)."""
         from alpaca.trading.requests import GetPortfolioHistoryRequest
         out = {}
-        for key, period, tf in (("1D", "1D", "5Min"), ("1W", "1W", "1H"), ("1M", "1M", "1D"), ("ALL", "1A", "1D")):
+        for key, period, tf in (("1D", "1D", "1Min"), ("1W", "1W", "1H"), ("1M", "1M", "1D"), ("ALL", "1A", "1D")):
             try:
                 h = self.trading.get_portfolio_history(GetPortfolioHistoryRequest(period=period, timeframe=tf))
                 out[key] = [[int(t), round(float(e), 2)] for t, e in zip(h.timestamp, h.equity) if e]
