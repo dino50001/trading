@@ -277,6 +277,11 @@ function seriesFor(key) {
       ? (D.journal || []).filter(j => Date.now() - new Date(j.time) < DAY_MS).map(j => ({x: +new Date(j.time), y: j.equity}))
       : (D.equity_history || []).map(h => ({x: Date.parse(h.date + "T21:00:00Z"), y: h.equity}));
   }
+  if (key !== "1D") {   // fill the gap since the bot's last save with today's 5-min points
+    const lx = pts.length ? pts[pts.length - 1].x : 0;
+    const today = ((D.history || {})["1D"] || []).map(([t, v]) => ({x: t * 1000, y: v})).filter(p => p.x > lx);
+    if (key === "1W") pts = pts.concat(today); else if (today.length) pts.push(today[today.length - 1]);
+  }
   const lastX = pts.length ? pts[pts.length - 1].x : 0;
   const tail = intraday.filter(p => +p.t > lastX).map(p => ({x: +p.t, y: p.v}));
   if (key === "1D") pts = pts.concat(tail);
@@ -447,6 +452,12 @@ async function pollLive() {
     const r = await fetch(LIVE_URL, {cache: "no-store"}); const L = await r.json();
     if (!r.ok || L.error) throw 0;
     live = L;
+    // the live server also sends today's full chart, so it's complete even if this tab was closed
+    const h = L.history_1d, old = (D.history || {})["1D"] || [];
+    if (h && h.length && (h.length !== old.length || h[h.length - 1][1] !== old[old.length - 1][1])) {
+      D.history = Object.assign({}, D.history, {"1D": h});
+      if (range === "1D" || range === "1W") drawChart(false);
+    }
     const last = intraday[intraday.length - 1];
     if (!last || L.equity !== last.v || Date.now() - last.t > 60000) intraday.push({t: new Date(L.time), v: L.equity});
     headline(L.equity, L.last_equity);
