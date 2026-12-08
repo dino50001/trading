@@ -270,22 +270,25 @@ function holdings(pos, cash, equity) {
 
 // Chart: real account history from Alpaca (saved by the bot each run) + live updates since then
 const DAY_MS = 864e5;
+// One point per 5 minutes (1D), per hour (1W) or per day (1M/ALL), like real trading charts.
+// Past points come from Alpaca's real history; only the newest point moves live.
+const STEP = {"1D": 5 * 6e4, "1W": 36e5};
+function bucket(x, key) {
+  if (STEP[key]) return Math.floor(x / STEP[key]) * STEP[key];
+  const d = new Date(x); d.setHours(0, 0, 0, 0); return +d;
+}
 function seriesFor(key) {
-  let pts = ((D.history || {})[key] || []).map(([t, v]) => ({x: t * 1000, y: v}));
-  if (!pts.length) {   // older data without Alpaca history: fall back to what we have
-    pts = key === "1D"
-      ? (D.journal || []).filter(j => Date.now() - new Date(j.time) < DAY_MS).map(j => ({x: +new Date(j.time), y: j.equity}))
-      : (D.equity_history || []).map(h => ({x: Date.parse(h.date + "T21:00:00Z"), y: h.equity}));
-  }
-  if (key !== "1D") {   // fill the gap since the bot's last save with today's 5-min points
-    const lx = pts.length ? pts[pts.length - 1].x : 0;
-    const today = ((D.history || {})["1D"] || []).map(([t, v]) => ({x: t * 1000, y: v})).filter(p => p.x > lx);
-    if (key === "1W") pts = pts.concat(today); else if (today.length) pts.push(today[today.length - 1]);
-  }
-  const lastX = pts.length ? pts[pts.length - 1].x : 0;
-  const tail = intraday.filter(p => +p.t > lastX).map(p => ({x: +p.t, y: p.v}));
-  if (key === "1D") pts = pts.concat(tail);
-  else if (tail.length) pts.push(tail[tail.length - 1]);
+  const hist = k => ((D.history || {})[k] || []).map(([t, v]) => ({x: t * 1000, y: v}));
+  let pts = hist(key);
+  if (!pts.length && key !== "1D") pts = (D.equity_history || []).map(h => ({x: Date.parse(h.date + "T21:00:00Z"), y: h.equity}));
+  const add = (x, y) => {   // same time slot: newest value wins
+    const b = bucket(x, key), last = pts[pts.length - 1];
+    if (last && bucket(last.x, key) === b) last.y = y;
+    else if (!last || b > last.x) pts.push({x: b, y});
+  };
+  if (key !== "1D") hist("1D").forEach(p => add(p.x, p.y));        // today since the bot's last save
+  if (!pts.length) intraday.forEach(p => add(+p.t, p.v));           // no history at all: use what we saw live
+  if (live && live.market_open && live.equity) add(Date.parse(live.time), live.equity);
   const keep = {"1D": DAY_MS, "1W": 7 * DAY_MS, "1M": 31 * DAY_MS, "ALL": Infinity}[key];
   const newest = pts.length ? pts[pts.length - 1].x : Date.now();
   return pts.filter(p => newest - p.x <= keep).sort((a, b) => a.x - b.x);
@@ -386,12 +389,13 @@ function drawChart(fit) {
   if (fit || first) resetView();
 }
 function liveTick() {
-  if (!botS || !intraday.length) return;
-  const p = intraday[intraday.length - 1], t = toT(+p.t);
-  if (range === "1D" && botData.length && t > botData[botData.length - 1].time) {
-    botData.push({time: t, value: p.v});
-    botS.update({time: t, value: p.v});
-  } else if (range !== "1D") drawChart(false);
+  if (!botS) return;
+  const d = asData(seriesFor(range)), cur = botData[botData.length - 1];
+  if (!d.length) return;
+  const last = d[d.length - 1];
+  if (cur && last.time === cur.time && d.length === botData.length) { cur.value = last.value; botS.update(last); }
+  else if (cur && last.time > cur.time && d.length === botData.length + 1) { botData.push(last); botS.update(last); }
+  else drawChart(false);
 }
 
 function plan() {
