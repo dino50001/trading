@@ -380,13 +380,14 @@ function drawChart(fit) {
   if (!window.LightweightCharts) return;
   const first = !lc;
   if (first) initChart();
+  const r = lc.timeScale().getVisibleLogicalRange(), wasFull = !r || r.from <= 0.5;   // showing the whole range?
   const pts = seriesFor(range);
   botData = asData(pts);
   const spy = asData(spyFor(range, pts));
   botS.setData(botData);
   spyS.setData(spy);
   $("spylegend").style.display = spy.length ? "" : "none";
-  if (fit || first) resetView();
+  if (fit || first || wasFull) resetView();
 }
 function liveTick() {
   if (!botS) return;
@@ -394,7 +395,11 @@ function liveTick() {
   if (!d.length) return;
   const last = d[d.length - 1];
   if (cur && last.time === cur.time && d.length === botData.length) { cur.value = last.value; botS.update(last); }
-  else if (cur && last.time > cur.time && d.length === botData.length + 1) { botData.push(last); botS.update(last); }
+  else if (cur && last.time > cur.time && d.length === botData.length + 1) {
+    const r = lc.timeScale().getVisibleLogicalRange();
+    botData.push(last); botS.update(last);
+    if (!r || r.from <= 0.5) resetView();   // keep showing the whole day unless you zoomed in
+  }
   else drawChart(false);
 }
 
