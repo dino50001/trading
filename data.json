@@ -63,9 +63,9 @@
     },
     {
       "date": "2026-12-21",
-      "equity": 98889.27,
+      "equity": 98968.73,
       "cash": 74869.46,
-      "spy": 730.52
+      "spy": 731.72
     }
   ],
   "trades": [
@@ -318,55 +318,303 @@
     {
       "ticker": "AAPL",
       "qty": 20.062929266,
-      "market_value": 6832.029303,
+      "market_value": 6832.731505,
       "avg_entry": 346.797555,
-      "unrealized_pl": -125.745513,
-      "unrealized_pl_pct": -1.81
+      "unrealized_pl": -125.043311,
+      "unrealized_pl_pct": -1.8
     },
     {
       "ticker": "META",
       "qty": 10.638261404,
-      "market_value": 7721.143744,
+      "market_value": 7766.994651,
       "avg_entry": 650.849897,
-      "unrealized_pl": 797.232405,
-      "unrealized_pl_pct": 11.51
+      "unrealized_pl": 843.083312,
+      "unrealized_pl_pct": 12.18
     },
     {
       "ticker": "XLP",
       "qty": 53.985828645,
-      "market_value": 4710.263549,
+      "market_value": 4700.276171,
       "avg_entry": 92.44,
-      "unrealized_pl": -280.186451,
-      "unrealized_pl_pct": -5.61
+      "unrealized_pl": -290.173829,
+      "unrealized_pl_pct": -5.82
     },
     {
       "ticker": "XLV",
       "qty": 26.984157023,
-      "market_value": 4756.227517,
+      "market_value": 4799.402168,
       "avg_entry": 184.94,
-      "unrealized_pl": -234.222483,
-      "unrealized_pl_pct": -4.69
+      "unrealized_pl": -191.047832,
+      "unrealized_pl_pct": -3.83
     }
   ],
   "last_run": {
-    "time": "2026-12-21T14:46:21.756667+00:00",
+    "time": "2026-12-21T15:46:32.226293+00:00",
     "market_open": true,
     "account": {
-      "equity": 98892.06,
+      "equity": 98965.46,
       "cash": 74869.46,
-      "buying_power": 173761.52
+      "buying_power": 173834.92
     },
-    "kind": "check",
-    "summary": "Safety check: 2 stops in place, nothing to do.",
+    "kind": "ai",
+    "summary": "No trades. SPY (731.72) is still just below its 200-day (736.16), so buys are blocked. AAPL (~$341) and META (~$730) are both above their 200-days, so my sell triggers haven't fired.",
+    "plan": "Hold AAPL and META and let the 10% trailing stops work. Trim AAPL if it closes below its 200-day (~$311). Trim META if it closes below its 200-day (~$628). Consider trimming META before the late-January earnings, since RSI is near 70. Keep the cash until SPY reclaims its 200-day and holds for a few days. Then consider V on a pullback toward $415-420, or LLY on a confirmed reversal. Don't chase the tech bounce in AMD, AVGO, TSLA or MSFT. Avoid names below their 200-days.",
+    "risk": {
+      "risk_level": "medium",
+      "max_new_buys_usd": 0,
+      "avoid_tickers": [],
+      "notes": "No new buys today. SPY is at 731.72, still below its 200-day average of 736.16, so the code already blocks buys. It's a close call, and the tape is improving: VIX fell from 26.6 to 17.5, and XLK is up 9.8% over 5 days. I'm lowering risk from high to medium, but a 0.6% gap isn't a confirmed trend change. If SPY reclaims the 200-day and holds for a few days, buying could resume in small steps. The sleeve has $20k of room, so room isn't the constraint.\n\nConcentration: AAPL and META are the only sleeve holdings, about $14.6k in total, and both are mega-cap tech. Any new buys should go to non-tech names first, such as V (the best trend, but within 2% of its high, so wait for a pullback toward $415-420) or LLY (wait for a confirmed reversal). Don't chase the tech bounce in AMD, AVGO, TSLA or MSFT. Those are up sharply on sector momentum, and the analysts rate all of them neutral.\n\nEarnings: META reports in 37 days and AAPL in 38 days. That is outside the immediate window, but both fall in late January. META is stretched at RSI ~70, so avoid adding to it and consider trimming before earnings. JPM reports in 24 days and is below its 200-day, so don't buy it.\n\nOvertrading: no changes needed. Stay patient and make no trades without a clear setup.\n\nNo ticker has a real red flag, so avoid_tickers is empty. Names below their 200-day (NVDA, GOOGL, JPM, XOM) are already blocked by the code."
+    },
+    "market": {
+      "sectors": {
+        "XLK (tech)": {
+          "5d_pct": 9.77,
+          "20d_pct": 12.75,
+          "above_50d_avg": false
+        },
+        "XLF (financials)": {
+          "5d_pct": 2.24,
+          "20d_pct": 0.48,
+          "above_50d_avg": false
+        },
+        "XLE (energy)": {
+          "5d_pct": 3.4,
+          "20d_pct": -0.53,
+          "above_50d_avg": false
+        },
+        "XLV (healthcare)": {
+          "5d_pct": -0.32,
+          "20d_pct": 0.27,
+          "above_50d_avg": false
+        },
+        "XLY (consumer discretionary)": {
+          "5d_pct": 2.11,
+          "20d_pct": 4.73,
+          "above_50d_avg": true
+        },
+        "XLP (consumer staples)": {
+          "5d_pct": -2.26,
+          "20d_pct": -3.84,
+          "above_50d_avg": false
+        },
+        "XLI (industrials)": {
+          "5d_pct": 2.8,
+          "20d_pct": 6.52,
+          "above_50d_avg": true
+        },
+        "XLU (utilities)": {
+          "5d_pct": 1.23,
+          "20d_pct": -0.12,
+          "above_50d_avg": false
+        },
+        "GLD (gold)": {
+          "5d_pct": -1.05,
+          "20d_pct": 2.76,
+          "above_50d_avg": false
+        },
+        "TLT (long-term bonds)": {
+          "5d_pct": -3.01,
+          "20d_pct": -1.92,
+          "above_50d_avg": false
+        }
+      },
+      "vix": 17.47,
+      "vix_1mo_ago": 26.62
+    },
+    "earnings": {
+      "AAPL": {
+        "date": "2027-01-28",
+        "days_until": 38
+      },
+      "MSFT": {
+        "date": "2027-01-27",
+        "days_until": 37
+      },
+      "NVDA": {
+        "date": "2027-02-24",
+        "days_until": 65
+      },
+      "AMZN": {
+        "date": "2027-02-04",
+        "days_until": 45
+      },
+      "GOOGL": {
+        "date": "2027-02-03",
+        "days_until": 44
+      },
+      "META": {
+        "date": "2027-01-27",
+        "days_until": 37
+      },
+      "AVGO": {
+        "date": "2027-03-03",
+        "days_until": 72
+      },
+      "TSLA": {
+        "date": "2027-01-27",
+        "days_until": 37
+      },
+      "AMD": {
+        "date": "2027-02-02",
+        "days_until": 43
+      },
+      "JPM": {
+        "date": "2027-01-14",
+        "days_until": 24
+      },
+      "V": {
+        "date": "2027-01-26",
+        "days_until": 36
+      },
+      "LLY": {
+        "date": "2027-02-03",
+        "days_until": 44
+      },
+      "COST": {
+        "date": "2027-03-04",
+        "days_until": 73
+      },
+      "XOM": {
+        "date": "2027-01-29",
+        "days_until": 39
+      }
+    },
+    "research": [
+      {
+        "signal": "neutral",
+        "confidence": 0.3,
+        "thesis": "AAPL at $340.70 is about 9.5% above its 200-day average (311.05), so the downtrend rule does not apply. It is still below both the 20-day (344.75) and 50-day (345.59) averages, and it has lagged XLK badly over five days (+2.4% vs +9.8%), which points to Apple-specific relative weakness. Versus the prior neutral call at $335.08, the price is about 1.7% higher, but no key level has been reclaimed and the patent damages headline (award cut to about $2B) is a minor legal item, so the view stays neutral with no new buying.",
+        "key_risk": "A sector-wide tech rally that pulls AAPL through its 50-day average near $345 and toward the 100-day high of $358.57 would turn the setup bullish quickly, while a loss of the $302 100-day low would flip the trend picture.",
+        "ticker": "AAPL",
+        "price": 340.7,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.4,
+        "thesis": "MSFT at $463.86 has reclaimed its 200-day average ($449.67), about 3% above it, which is the material change from the prior bearish note at $447.61 and removes the trend-rule objection to holding. It is still below the 50-day ($500.47), the 20-day move (-4.4%) badly trails XLK (+12.8%), and the 50-day is overhead, so the trend is repairing rather than confirmed. Earnings are about 37 days out, outside the window, so no event-driven overlay applies.</thesis>\n<parameter name=\"key_risk\">A fall back below the 200-day near $450 would invalidate the reclaim, and the Copilot paid seat growth slowdown suggests the AI-monetization story is weaker than the headlines imply, so the rebound could fade quickly against 38% annualized volatility.",
+        "ticker": "MSFT",
+        "price": 463.86,
+        "above_200d": true
+      },
+      {
+        "signal": "bearish",
+        "confidence": 0.5,
+        "thesis": "NVDA at 143.13 remains below its 50-day (172.42) and 200-day (198.75) averages and is down 36% over 60 days, so the downtrend is intact and the desk would not buy. Since the prior bearish view at 136.67, the stock is up about 4.7% and has cleared its 20-day average (140.25), but the 5-day gain of 15.9% is largely a broad tech rally (XLK +9.8% over 5 days) rather than a stock-specific break of a key resistance level; the 50-day remains overhead near 172. Headlines are mixed (export-control tightening and a Senate chip package are negatives, the activist board proposal and the Huang reinstatement disclosure are ambiguous), and none changes the trend picture. Earnings are 65 days out, so no event distortion applies.",
+        "key_risk": "A sustained break above the 50-day (~172) on strong volume would invalidate the downtrend call and could force a sharp short-covering move given the rapid 5-day rebound and elevated 131% realized volatility.",
+        "ticker": "NVDA",
+        "price": 143.13,
+        "above_200d": false
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.5,
+        "thesis": "AMZN at 268.17 sits above its 20-, 50- and 200-day averages (256.2 / 256.7 / 250.0), so the desk's trend rule is met and the stock is eligible, with RSI at 55.9 not overbought. Since the prior neutral view at 264.52 (about 1.4% lower), the move tracks a broad tech rally (XLK +9.8% over 5 days, VIX down from 26.6 to 17.5), and the headlines (AI recommendations partnership, data center JV, nuclear collaboration, drone delivery, 007 game sequel) are not material to near-term earnings or the price trend. The stock is about 5.6% below its 1-year high of 284.12, so there is no confirmed breakout; with earnings about 45 days out, outside the near-term window, I would keep the neutral view.",
+        "key_risk": "The rally is sector-wide and fast (XLK +9.8% in 5 days), so a tech pullback could quickly erase the gains and push the stock back toward its 50-day average near 257.",
+        "ticker": "AMZN",
+        "price": 268.17,
+        "above_200d": true
+      },
+      {
+        "signal": "bearish",
+        "confidence": 0.4,
+        "thesis": "GOOGL at $295.69 is still well below its 200-day average ($334.16) and is down 14% over 60 days, so the desk's downtrend rule still applies and we won't buy. Since the prior bearish call at $279.45, the stock is up about 6% to just under its 50-day average ($296.35), but there are no company headlines and the move tracks the sector (XLK +9.8% over 5 days) as VIX fell from 26.6 to 17.5. That is a broad risk-on bounce, not a trend change, so I keep the bearish lean but cut confidence from 0.45 because price is now testing the 50-day.",
+        "key_risk": "A sustained close above the 50-day (~$296) and a move toward the 200-day ($334) would invalidate the bearish trend call quickly, and with a 48% annualized volatility and earnings 44 days out, the window for a sharp reversal is wide.",
+        "ticker": "GOOGL",
+        "price": 295.69,
+        "above_200d": false
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.5,
+        "thesis": "META at 730.27 passes the trend filter (above the 200-day at 628, 50-day at 650, and 20-day at 652), so it is not in a downtrend. Since the prior neutral view at 713, price is up about 2.4% but still about 6% below the 100-day and 1-year high of 777.73, with no confirmed breakout. RSI14 is 69.8 after a +30% 20-day move, so the stock is stretched, and the new Scam Ad lawsuit ruling is a legal overhang rather than a catalyst, so I keep neutral and would wait for a pullback toward the 50-day or a close above 778.",
+        "key_risk": "A close above 777.73 on volume would confirm a breakout and could push the stock much higher, while a sharp reversal from overbought levels with 43% annualized volatility could erase the recent gains quickly.",
+        "ticker": "META",
+        "price": 730.27,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.35,
+        "thesis": "AVGO at $393.51 is 7% above its 200-day ($368.54), so the trend filter permits a buy, but the stock is 17% above its 50-day ($335.41) with RSI 70.3 after a 29% 20-day gain, which leaves little margin of safety for a fresh entry. Since my prior neutral call at $388.71 (about +1.2% since), the material changes are the new OpenAI financing-guarantee headline, which adds customer concentration and a contingent liability, and the UBS top-pick note, plus 20-day volatility falling from 75% to 58.5%; none of these is a confirmed revenue catalyst, so I stay neutral and would revisit near the 50-day (~$335) or on confirmed AI-revenue news.",
+        "key_risk": "A momentum continuation driven by AI-chip demand could push the stock well above $427 (the 100-day high) and leave a neutral view looking too cautious, while the earnings date (about 72 days out) is far enough that it does not affect the near-term call.",
+        "ticker": "AVGO",
+        "price": 393.51,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.3,
+        "thesis": "TSLA at $396.51 is 4.6% above its 200-day average ($379.05) and above the 20-day ($384.27) and 50-day ($381.89), so it passes the desk's trend rule, but the margin is modest and it sits mid-range inside a 100-day band of $311 to $425. The 5-day gain of 9.4% came while RSI is 39.2, so the stock is recovering rather than in overbought momentum, and it has not yet broken the $424.86 100-day high. Versus the prior neutral view at $388, the only material change is price moving above the 50- and 200-day averages; headlines (Germany pilot shuttle, Arizona robotaxi approval, Texas grant) are incremental and not clearly tied to earnings or guidance.",
+        "key_risk": "Realized and implied volatility is very high (66.5% annualized), so a move back below the 200-day ($379) would erase the trend signal quickly, and the 5-day rally could reverse as sector tailwinds from tech (XLK +9.8% in 5 days) fade.",
+        "ticker": "TSLA",
+        "price": 396.51,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.4,
+        "thesis": "AMD at 500.29 is above its 200-day (453.86) and 20-day (444.89) averages, so the trend gate is passed, but it is only about 1.7% above the 50-day (491.79), and the stock is still roughly 23% below its 1-year high of 649.53. The +22% 5-day move and 91.6% annualized volatility come with no headlines in the data to explain them, so the rally's durability is unconfirmed. Nothing material changed since my prior neutral view at 503.21: price is flat, the 50-day is still just below, and earnings are 43 days out, outside the 5-day window.",
+        "key_risk": "The unexplained +22% five-day spike could fully retrace if the underlying catalyst (previously cited as China export easing) doesn't hold, and a close below the 50-day around 492 would put the stock back into a weaker setup.",
+        "ticker": "AMD",
+        "price": 500.29,
+        "above_200d": true
+      },
+      {
+        "signal": "bearish",
+        "confidence": 0.4,
+        "thesis": "JPM at 305.85 is still below its 20-day (310.8), 50-day (325.9) and 200-day (325.8) averages, and down 10.8% over 60 days, so the trend is down and the desk should not buy. Since the last bearish call at 304.11 the stock is up about 0.6%, but it has not reclaimed any of those averages and remains above the 100-day low of 290.49, so nothing material has changed. The Jefferies price-target cut to $315 from $360 is a mild negative, and the 5-day bounce of 4% is occurring with financials (XLF) still below their 50-day average, so it does not change the view.",
+        "key_risk": "The RSI of 32.9 and a VIX that fell from 26.6 to 17.5 suggest the stock is oversold in a risk-on tape, so a sharp rebound toward the 50-day near 326 could invalidate the bearish trend call quickly.",
+        "ticker": "JPM",
+        "price": 305.85,
+        "above_200d": false
+      },
+      {
+        "signal": "bullish",
+        "confidence": 0.3,
+        "thesis": "V remains in a clear uptrend: $431.80 is above its 20-, 50- and 200-day averages (427, 418, 360), and the 60-day gain is +17.6%. Since the prior bullish view at $429.77, price is up only about 0.5% and nothing material has changed; the MoonPay stablecoin card headline is a minor partner-product announcement with no quantifiable financial impact. Earnings are 36 days out, outside the near-term event window, so the view rests on trend and a risk-on backdrop (VIX down to 17.5 from 26.6).",
+        "key_risk": "The stock is within about 2% of its 1-year high of $439.75 after a +17.6% 60-day run, so a breakout failure or a risk-off move in a low-VIX market could produce a sharp pullback before the January earnings report.",
+        "ticker": "V",
+        "price": 431.8,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.4,
+        "thesis": "LLY at $1,309 is about 13.5% above its 200-day average (1,153), so it passes the desk's trend rule, but it remains below the 50-day (1,354) and 20-day (1,378), and the 5-day move is -3.9%. RSI of 34.6 is near oversold, which supports a bounce, but there is no confirmed reversal, and healthcare (XLV) is below its 50-day while tech and industrials lead. Versus the prior neutral view at $1,300, nothing material has changed: the price is about 0.7% higher, the only new headline is a Truist price-target raise (incremental), and earnings are 44 days out, so there is no event adjustment.",
+        "key_risk": "A close below the 200-day (~1,153) would break the trend rule and could trigger further selling, while a sector rotation away from healthcare could keep the stock pinned under its 50-day.",
+        "ticker": "LLY",
+        "price": 1309.19,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.4,
+        "thesis": "COST at $1,026.35 is still above its 200-day average ($986.13), so it passes the desk's trend test, but the cushion has narrowed to about 4% from about 4.7% in the December note. It is below its 20-day ($1,067.52) and 50-day ($1,047.51) averages, the 20-day change is -7.1%, and RSI(14) at 34.4 is weak but not signaling a washout. Nothing material has changed since the last neutral view at $1,032.52: the headlines (Aqua Sola Ontario launch, fiscal Q1 sales and tariff refund progress) are incremental, and the next earnings date is about 73 days away, so no event is due in the window. Staying neutral; the setup is not strong enough to buy against weak short-term momentum.",
+        "key_risk": "A close below the 200-day average near $986 would break the trend test and likely trigger further selling, while a rebound above the 50-day near $1,048 would argue the pullback is over; both could happen quickly given the 20-day drawdown.",
+        "ticker": "COST",
+        "price": 1026.35,
+        "above_200d": true
+      },
+      {
+        "signal": "bearish",
+        "confidence": 0.4,
+        "thesis": "XOM at $155.34 is still below its 50-day (166.95) and only about 1.4% below its 200-day (157.55), so it fails the desk's trend filter and we would not buy. Since the prior bearish call at $152.82, the stock is up about 1.6% with no new headlines or fundamental change, so the view is unchanged; the energy sector (XLE) is also below its 50-day, so the weakness is sector-wide. Earnings are 39 days out, outside the event window.",
+        "key_risk": "The price is close to the 200-day average, so a sustained reclaim of 157.5 plus a close above the 50-day at 167 would flip the trend read quickly, and the stock is about 22% below its 100-day high of 187.26, leaving room for a sharp rebound if oil or sector sentiment turns.",
+        "ticker": "XOM",
+        "price": 155.34,
+        "above_200d": false
+      }
+    ],
     "orders": [],
     "stops": []
   },
   "tokens": {
-    "input": 643700,
-    "output": 188724
+    "input": 687801,
+    "output": 199994
   },
-  "runs": 75,
-  "updated": "2026-12-21T14:46:21.756667+00:00",
+  "runs": 76,
+  "updated": "2026-12-21T15:46:32.226293+00:00",
   "journal": [
     {
       "time": "2026-12-07T16:27+00:00",
@@ -603,6 +851,20 @@
         "avoid_tickers": []
       },
       "orders": []
+    },
+    {
+      "v": 2,
+      "time": "2026-12-21T15:46+00:00",
+      "equity": 98965.46,
+      "market_trend": "down",
+      "summary": "No trades. SPY (731.72) is still just below its 200-day (736.16), so buys are blocked. AAPL (~$341) and META (~$730) are both above their 200-days, so my sell triggers haven't fired.",
+      "plan": "Hold AAPL and META and let the 10% trailing stops work. Trim AAPL if it closes below its 200-day (~$311). Trim META if it closes below its 200-day (~$628). Consider trimming META before the late-January earnings, since RSI is near 70. Keep the cash until SPY reclaims its 200-day and holds for a few days. Then consider V on a pullback toward $415-420, or LLY on a confirmed reversal. Don't chase the tech bounce in AMD, AVGO, TSLA or MSFT. Avoid names below their 200-days.",
+      "risk": {
+        "risk_level": "medium",
+        "max_new_buys_usd": 0,
+        "avoid_tickers": []
+      },
+      "orders": []
     }
   ],
   "last_views": {
@@ -621,102 +883,102 @@
       "thesis": "QQQ at 644.16 remains below its 20-day (659), 50-day (696) and 200-day (685) averages, with XLK down 4.7% over 20 days and below its 50-day, while staples and utilities lead. Nothing material changed since the prior bearish call at 642.85: price is essentially flat (+0.2%), no key level has broken (the 100-day low at 609.75 is intact), there are no headlines, and no earnings in the window. Base case is a drift toward the 100-day low, about 5% lower, but RSI of 45 is not oversold and VIX (24, up from about 20) makes a relief bounce toward the 20-day average plausible."
     },
     "AAPL": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
       "confidence": 0.3,
-      "price": 335.08,
-      "thesis": "AAPL at $335.08 is about 7.9% above its 200-day average (310.62), so the desk's downtrend rule does not apply. It is still below both the 20-day (344.74) and 50-day (345.45) averages, and it has lagged XLK sharply over five days (-1.0% vs +6.5%), which points to Apple-specific weakness rather than a sector move. Versus the prior neutral call at $327.01, the price is about 2.4% higher, but no level has been reclaimed and the headlines (iOS leak legal matter, malware report, India repair program) are immaterial, so the view stays neutral with no new buying. Earnings are 41 days out and do not affect the near-term setup."
+      "price": 340.7,
+      "thesis": "AAPL at $340.70 is about 9.5% above its 200-day average (311.05), so the downtrend rule does not apply. It is still below both the 20-day (344.75) and 50-day (345.59) averages, and it has lagged XLK badly over five days (+2.4% vs +9.8%), which points to Apple-specific relative weakness. Versus the prior neutral call at $335.08, the price is about 1.7% higher, but no key level has been reclaimed and the patent damages headline (award cut to about $2B) is a minor legal item, so the view stays neutral with no new buying."
     },
     "MSFT": {
-      "time": "2026-12-18T15:46+00:00",
-      "signal": "bearish",
+      "time": "2026-12-21T15:46+00:00",
+      "signal": "neutral",
       "confidence": 0.4,
-      "price": 447.61,
-      "thesis": "MSFT at $447.61 is still a hair below its 200-day average ($449.37), and below its 50-day ($501.80), so the desk's trend rule still reads downtrend and it is not a buy. Versus the prior bearish note at $438.10, the stock is up about 2.2% and the gap to the 200-day has narrowed from about 2.5% to about 0.4%, a real but not yet confirmed improvement. The 5-day move (+1.8%) badly lags XLK (+6.5%), which keeps the relative-weakness argument intact; the headlines (government AI safety agreement, Bosch cockpit work) are mild and do not justify a change in view, and earnings are about 40 days out, outside the window."
+      "price": 463.86,
+      "thesis": "MSFT at $463.86 has reclaimed its 200-day average ($449.67), about 3% above it, which is the material change from the prior bearish note at $447.61 and removes the trend-rule objection to holding. It is still below the 50-day ($500.47), the 20-day move (-4.4%) badly trails XLK (+12.8%), and the 50-day is overhead, so the trend is repairing rather than confirmed. Earnings are about 37 days out, outside the window, so no event-driven overlay applies.</thesis>\n<parameter name=\"key_risk\">A fall back below the 200-day near $450 would invalidate the reclaim, and the Copilot paid seat growth slowdown suggests the AI-monetization story is weaker than the headlines imply, so the rebound could fade quickly against 38% annualized volatility."
     },
     "NVDA": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "bearish",
       "confidence": 0.5,
-      "price": 136.67,
-      "thesis": "NVDA at 136.67 is still below its 20-day (139.15), 50-day (174.05) and 200-day (198.9) averages, and it is down 39% over 60 days, so the downtrend holds and the desk would not buy. Since the prior bearish view at 133.71, the stock is up about 2.2% and the 5-day gain of 7.3% sits inside a broader tech rally (XLK +6.5% over 5 days), which looks like a relief bounce rather than a trend change; nothing has broken a key level in the bullish direction. The headlines (export-control reporting rules, the Commerce-linked China probe, a reported Foxconn chip theft, a Lutnick testimony) are mostly negative or unresolved and do not change the thesis. Earnings are 68 days out, outside the 5-day window, so no event-driven distortion applies."
+      "price": 143.13,
+      "thesis": "NVDA at 143.13 remains below its 50-day (172.42) and 200-day (198.75) averages and is down 36% over 60 days, so the downtrend is intact and the desk would not buy. Since the prior bearish view at 136.67, the stock is up about 4.7% and has cleared its 20-day average (140.25), but the 5-day gain of 15.9% is largely a broad tech rally (XLK +9.8% over 5 days) rather than a stock-specific break of a key resistance level; the 50-day remains overhead near 172. Headlines are mixed (export-control tightening and a Senate chip package are negatives, the activist board proposal and the Huang reinstatement disclosure are ambiguous), and none changes the trend picture. Earnings are 65 days out, so no event distortion applies."
     },
     "AMZN": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
       "confidence": 0.5,
-      "price": 264.52,
-      "thesis": "AMZN is at 264.52, above its 20-, 50- and 200-day averages (255.1 / 256.6 / 249.7), so the desk's trend rule is met and the stock is eligible. Since the prior neutral view at 258.15, the price is up about 2.5%, but the move tracks a sector-wide tech rally (XLK +6.5% over 5 days) and no company-specific development is material. The headlines are mostly minor, except the New York City Delivery Protection Act targeting Amazon's DSP model, which is a real but slow-moving regulatory risk. Earnings are 48 days out, outside the near-term window, and the stock sits about 7% below its 1-year high of 284.12, so there is no clear breakout signal; I would keep the neutral view."
+      "price": 268.17,
+      "thesis": "AMZN at 268.17 sits above its 20-, 50- and 200-day averages (256.2 / 256.7 / 250.0), so the desk's trend rule is met and the stock is eligible, with RSI at 55.9 not overbought. Since the prior neutral view at 264.52 (about 1.4% lower), the move tracks a broad tech rally (XLK +9.8% over 5 days, VIX down from 26.6 to 17.5), and the headlines (AI recommendations partnership, data center JV, nuclear collaboration, drone delivery, 007 game sequel) are not material to near-term earnings or the price trend. The stock is about 5.6% below its 1-year high of 284.12, so there is no confirmed breakout; with earnings about 45 days out, outside the near-term window, I would keep the neutral view."
     },
     "GOOGL": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "bearish",
-      "confidence": 0.45,
-      "price": 279.45,
-      "thesis": "GOOGL at $279.45 is still below its 50-day (297.41) and 200-day (334.16) averages and is down 18% over 60 days, so the trend remains down and the desk won't buy. Versus the prior bearish call at $276.68, the stock is up about 1% with no company headlines; the move is mostly sector-driven (XLK +6.5% over 5 days) and the VIX has fallen from 24.6 to 18.9, so the recent bounce is broad risk-on rather than stock-specific. Price has just reclaimed the 20-day average (279.39), which is not a trend change, so I keep the bearish lean but lower confidence from 0.5 because the setup is less clean. Earnings are 47 days out, so they don't affect this window."
+      "confidence": 0.4,
+      "price": 295.69,
+      "thesis": "GOOGL at $295.69 is still well below its 200-day average ($334.16) and is down 14% over 60 days, so the desk's downtrend rule still applies and we won't buy. Since the prior bearish call at $279.45, the stock is up about 6% to just under its 50-day average ($296.35), but there are no company headlines and the move tracks the sector (XLK +9.8% over 5 days) as VIX fell from 26.6 to 17.5. That is a broad risk-on bounce, not a trend change, so I keep the bearish lean but cut confidence from 0.45 because price is now testing the 50-day."
     },
     "META": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
-      "confidence": 0.45,
-      "price": 713.25,
-      "thesis": "META at 713.25 passes the desk's trend filter (above the 200-day at 628, 50-day at 650, and 20-day at 644), so it is not in a downtrend. But the move is stretched: +19.6% over 20 days, RSI14 at 69.6, and price is still about 8% below the 100-day high of 777.73, with no confirmed breakout. Nothing material changed since the prior neutral view at 699: price is up about 2% with no break of 778 or the 50-day, and the headlines (UK Ofcom penalty ruling, enterprise Muse AI plans for 2027, internal AI token budgets) are not clear catalysts. Earnings are 40 days out, outside the 1-3 month window's near-term event risk, so I stay neutral and would wait for a pullback toward the 50-day or a close above 778 before getting more constructive."
+      "confidence": 0.5,
+      "price": 730.27,
+      "thesis": "META at 730.27 passes the trend filter (above the 200-day at 628, 50-day at 650, and 20-day at 652), so it is not in a downtrend. Since the prior neutral view at 713, price is up about 2.4% but still about 6% below the 100-day and 1-year high of 777.73, with no confirmed breakout. RSI14 is 69.8 after a +30% 20-day move, so the stock is stretched, and the new Scam Ad lawsuit ruling is a legal overhang rather than a catalyst, so I keep neutral and would wait for a pullback toward the 50-day or a close above 778."
     },
     "TSLA": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
       "confidence": 0.3,
-      "price": 388.36,
-      "thesis": "TSLA at $388.36 is now 2.5% above its 200-day average ($379.03), so it passes the desk's trend rule for the first time in this review, after sitting just below it at $377. Price is also above the 20-day ($381.5) and 50-day ($381.5), but the margins are thin, RSI is a neutral 40.7, and the 100-day range is wide ($308.6 to $424.86), so the stock is mid-range with no confirmed breakout. Headlines are mixed (Cybercab collision and navigation incidents, a $12M SVP sale, versus a prior analyst target adjustment), and with 71.5% annualized volatility and no earnings until 2027-01-27, I see no clear edge."
+      "price": 396.51,
+      "thesis": "TSLA at $396.51 is 4.6% above its 200-day average ($379.05) and above the 20-day ($384.27) and 50-day ($381.89), so it passes the desk's trend rule, but the margin is modest and it sits mid-range inside a 100-day band of $311 to $425. The 5-day gain of 9.4% came while RSI is 39.2, so the stock is recovering rather than in overbought momentum, and it has not yet broken the $424.86 100-day high. Versus the prior neutral view at $388, the only material change is price moving above the 50- and 200-day averages; headlines (Germany pilot shuttle, Arizona robotaxi approval, Texas grant) are incremental and not clearly tied to earnings or guidance."
     },
     "AMD": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
-      "confidence": 0.45,
-      "price": 503.21,
-      "thesis": "AMD at 503.21 now clears both the 200-day (452.27) and the 50-day (493.74), which was the confirmation my prior neutral view said was missing, so the trend gate is passed and the medium-term structure has improved. However, the move is still a headline-driven spike (+19.8% in 5 days on reported easing of China export rules, after a -20% 60-day decline), the 20-day change is only +2.8%, and the stock remains about 22% below its 1-year high of 649.53. Volatility of about 104% annualized and an RSI of 61.7 argue against chasing, and a $4.2M insider sale is a minor negative signal."
+      "confidence": 0.4,
+      "price": 500.29,
+      "thesis": "AMD at 500.29 is above its 200-day (453.86) and 20-day (444.89) averages, so the trend gate is passed, but it is only about 1.7% above the 50-day (491.79), and the stock is still roughly 23% below its 1-year high of 649.53. The +22% 5-day move and 91.6% annualized volatility come with no headlines in the data to explain them, so the rally's durability is unconfirmed. Nothing material changed since my prior neutral view at 503.21: price is flat, the 50-day is still just below, and earnings are 43 days out, outside the 5-day window."
     },
     "AVGO": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
       "confidence": 0.35,
-      "price": 388.71,
-      "thesis": "AVGO at $388.71 is above its 200-day average ($368.21), so the desk's trend filter now permits a buy, but nothing material changed since my prior neutral call at $379.37: the stock is up about 2.5% since then, still 16% above its 50-day ($334.72), and RSI is 72.8 after a 10.9% five-day move. The SpaceX-Broadcom partnership headline that drove the spike was publicly denied, so the rally lacks a confirmed catalyst, and 20-day volatility of 75% annualized makes the risk/reward poor for a fresh entry. I'd wait for a pullback toward the 50-day (~$335) or confirmed AI-revenue news before buying."
+      "price": 393.51,
+      "thesis": "AVGO at $393.51 is 7% above its 200-day ($368.54), so the trend filter permits a buy, but the stock is 17% above its 50-day ($335.41) with RSI 70.3 after a 29% 20-day gain, which leaves little margin of safety for a fresh entry. Since my prior neutral call at $388.71 (about +1.2% since), the material changes are the new OpenAI financing-guarantee headline, which adds customer concentration and a contingent liability, and the UBS top-pick note, plus 20-day volatility falling from 75% to 58.5%; none of these is a confirmed revenue catalyst, so I stay neutral and would revisit near the 50-day (~$335) or on confirmed AI-revenue news."
     },
     "JPM": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "bearish",
       "confidence": 0.4,
-      "price": 304.11,
-      "thesis": "JPM at 304.11 is below its 20-day (311.0), 50-day (326.5) and 200-day (325.7) averages, and down 10% over 60 days, so the trend is still down and the desk should not buy. Since my last bearish call at 298.5 the stock is up about 2%, but it has not reclaimed any of those averages and has not broken the 100-day low of 290.49, so the call stands with slightly lower confidence. The recent headlines (GlobalFoundries financing, post-quantum timeline, an ETF launch, the debanking report) do not change earnings power, and earnings on 2027-01-14 are 27 days out, outside the near-term window."
+      "price": 305.85,
+      "thesis": "JPM at 305.85 is still below its 20-day (310.8), 50-day (325.9) and 200-day (325.8) averages, and down 10.8% over 60 days, so the trend is down and the desk should not buy. Since the last bearish call at 304.11 the stock is up about 0.6%, but it has not reclaimed any of those averages and remains above the 100-day low of 290.49, so nothing material has changed. The Jefferies price-target cut to $315 from $360 is a mild negative, and the 5-day bounce of 4% is occurring with financials (XLF) still below their 50-day average, so it does not change the view."
     },
     "V": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "bullish",
       "confidence": 0.3,
-      "price": 429.77,
-      "thesis": "V is in a clear uptrend: $429.77 sits above its 20-, 50- and 200-day averages (426, 417, 359), the 60-day gain is +16.8%, and the VIX fell from 24.6 to 18.9, a risk-on backdrop. Versus the prior bullish view at $421.84, the only material change is about +1.9% in price; the two headlines are product and benefits marketing plus a third-party incident with no reported impact, so neither changes the thesis. Earnings are 39 days out, outside the 1-3 month window's near-term event risk, so the view rests on trend rather than a catalyst."
+      "price": 431.8,
+      "thesis": "V remains in a clear uptrend: $431.80 is above its 20-, 50- and 200-day averages (427, 418, 360), and the 60-day gain is +17.6%. Since the prior bullish view at $429.77, price is up only about 0.5% and nothing material has changed; the MoonPay stablecoin card headline is a minor partner-product announcement with no quantifiable financial impact. Earnings are 36 days out, outside the near-term event window, so the view rests on trend and a risk-on backdrop (VIX down to 17.5 from 26.6)."
     },
     "LLY": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
       "confidence": 0.4,
-      "price": 1300.03,
-      "thesis": "LLY at $1,300 is about 13% above its 200-day average (1,152), so it passes the desk's trend rule, but it is 3.8% below the 50-day (1,351) and 5.7% below the 20-day (1,379), and the 5-day move is -5.4%. RSI at 31 is oversold, which argues for a bounce, but the prior view's condition to add (the 50-day holding) has failed and there is no confirmed reversal yet. Compared with the prior neutral view at $1,321, the price has slipped about 1.6% and RSI is slightly lower, while the headlines (Foundayo Europe launch, Edison collaboration, $65M PeptiDream upfront) are incremental and do not change the setup. Earnings are 47 days out, so no event adjustment applies."
+      "price": 1309.19,
+      "thesis": "LLY at $1,309 is about 13.5% above its 200-day average (1,153), so it passes the desk's trend rule, but it remains below the 50-day (1,354) and 20-day (1,378), and the 5-day move is -3.9%. RSI of 34.6 is near oversold, which supports a bounce, but there is no confirmed reversal, and healthcare (XLV) is below its 50-day while tech and industrials lead. Versus the prior neutral view at $1,300, nothing material has changed: the price is about 0.7% higher, the only new headline is a Truist price-target raise (incremental), and earnings are 44 days out, so there is no event adjustment."
     },
     "COST": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "neutral",
-      "confidence": 0.35,
-      "price": 1032.52,
-      "thesis": "COST at $1,032.52 is above its 200-day ($985.95), so it passes the desk's trend test with about a 4.7% cushion. It is still below the 20-day ($1,071) and 50-day ($1,046), and the 20-day change is -5.6%, so the short-term trend is weak even though RSI(14) at 33.7 is not deeply oversold. Since the last neutral note at $1,016.50 the price is up about 1.6%, VIX has eased to 18.9 from 21.3, and the headlines (Taiwan price adjustments, routine executive share sale, partner product launches) are not material, so I'm holding neutral rather than changing the view."
+      "confidence": 0.4,
+      "price": 1026.35,
+      "thesis": "COST at $1,026.35 is still above its 200-day average ($986.13), so it passes the desk's trend test, but the cushion has narrowed to about 4% from about 4.7% in the December note. It is below its 20-day ($1,067.52) and 50-day ($1,047.51) averages, the 20-day change is -7.1%, and RSI(14) at 34.4 is weak but not signaling a washout. Nothing material has changed since the last neutral view at $1,032.52: the headlines (Aqua Sola Ontario launch, fiscal Q1 sales and tariff refund progress) are incremental, and the next earnings date is about 73 days away, so no event is due in the window. Staying neutral; the setup is not strong enough to buy against weak short-term momentum."
     },
     "XOM": {
-      "time": "2026-12-18T15:46+00:00",
+      "time": "2026-12-21T15:46+00:00",
       "signal": "bearish",
-      "confidence": 0.45,
-      "price": 152.82,
-      "thesis": "XOM at $152.82 is still below its 20-day (157.68), 50-day (167.20) and 200-day (157.52) averages, so it fails the desk's trend filter and we would not buy. Since the prior bearish call at $149.85, the stock is up about 2% and the only new item is a Mizuho upgrade to Outperform, which is a sentiment positive but not a level break or fundamental change. Energy (XLE) remains below its 50-day, so the weakness is still sector-wide, and the 100-day high of 187.26 is about 22% above the price."
+      "confidence": 0.4,
+      "price": 155.34,
+      "thesis": "XOM at $155.34 is still below its 50-day (166.95) and only about 1.4% below its 200-day (157.55), so it fails the desk's trend filter and we would not buy. Since the prior bearish call at $152.82, the stock is up about 1.6% with no new headlines or fundamental change, so the view is unchanged; the energy sector (XLE) is also below its 50-day, so the weakness is sector-wide. Earnings are 39 days out, outside the event window."
     }
   },
   "history": {
@@ -788,6 +1050,246 @@
       [
         1797864360,
         98912.08
+      ],
+      [
+        1797864420,
+        98895.29
+      ],
+      [
+        1797864480,
+        98930.94
+      ],
+      [
+        1797864540,
+        98965.12
+      ],
+      [
+        1797864600,
+        98947.47
+      ],
+      [
+        1797864660,
+        98935.37
+      ],
+      [
+        1797864720,
+        98929.26
+      ],
+      [
+        1797864780,
+        98949.36
+      ],
+      [
+        1797864840,
+        98962.64
+      ],
+      [
+        1797864900,
+        98984.13
+      ],
+      [
+        1797864960,
+        98978.32
+      ],
+      [
+        1797865020,
+        98963.68
+      ],
+      [
+        1797865080,
+        98970.37
+      ],
+      [
+        1797865140,
+        98989.46
+      ],
+      [
+        1797865200,
+        98991.63
+      ],
+      [
+        1797865260,
+        99021.33
+      ],
+      [
+        1797865320,
+        99004.89
+      ],
+      [
+        1797865380,
+        98982.89
+      ],
+      [
+        1797865440,
+        98980.0
+      ],
+      [
+        1797865500,
+        98988.34
+      ],
+      [
+        1797865560,
+        98966.82
+      ],
+      [
+        1797865620,
+        98977.64
+      ],
+      [
+        1797865680,
+        98975.49
+      ],
+      [
+        1797865740,
+        98957.15
+      ],
+      [
+        1797865800,
+        98946.24
+      ],
+      [
+        1797865860,
+        98951.55
+      ],
+      [
+        1797865920,
+        98940.61
+      ],
+      [
+        1797865980,
+        98942.62
+      ],
+      [
+        1797866040,
+        98952.5
+      ],
+      [
+        1797866100,
+        98973.44
+      ],
+      [
+        1797866160,
+        98978.66
+      ],
+      [
+        1797866220,
+        98985.42
+      ],
+      [
+        1797866280,
+        98986.49
+      ],
+      [
+        1797866340,
+        98976.58
+      ],
+      [
+        1797866400,
+        98980.84
+      ],
+      [
+        1797866460,
+        98976.78
+      ],
+      [
+        1797866520,
+        98987.02
+      ],
+      [
+        1797866580,
+        98992.57
+      ],
+      [
+        1797866640,
+        99001.3
+      ],
+      [
+        1797866700,
+        99001.47
+      ],
+      [
+        1797866760,
+        98996.57
+      ],
+      [
+        1797866820,
+        98997.98
+      ],
+      [
+        1797866880,
+        98989.38
+      ],
+      [
+        1797866940,
+        98993.09
+      ],
+      [
+        1797867000,
+        98990.84
+      ],
+      [
+        1797867060,
+        98979.48
+      ],
+      [
+        1797867120,
+        98990.13
+      ],
+      [
+        1797867180,
+        98982.05
+      ],
+      [
+        1797867240,
+        98999.14
+      ],
+      [
+        1797867300,
+        99002.15
+      ],
+      [
+        1797867360,
+        98981.91
+      ],
+      [
+        1797867420,
+        98982.5
+      ],
+      [
+        1797867480,
+        98968.39
+      ],
+      [
+        1797867540,
+        98980.23
+      ],
+      [
+        1797867600,
+        98987.0
+      ],
+      [
+        1797867660,
+        98986.53
+      ],
+      [
+        1797867720,
+        98974.86
+      ],
+      [
+        1797867780,
+        98987.13
+      ],
+      [
+        1797867840,
+        98968.11
+      ],
+      [
+        1797867900,
+        98971.72
+      ],
+      [
+        1797867960,
+        98976.19
       ]
     ],
     "1W": [
@@ -906,6 +1408,10 @@
       [
         1797863400,
         98859.46
+      ],
+      [
+        1797867000,
+        98990.84
       ]
     ],
     "1M": [
@@ -1027,52 +1533,52 @@
   "trend": {
     "SPY": {
       "on": false,
-      "price": 730.52,
+      "price": 731.72,
       "sma200": 736.16
     },
     "QQQ": {
       "on": false,
-      "price": 677.02,
+      "price": 675.89,
       "sma200": 687.5
     },
     "GLD": {
       "on": false,
-      "price": 332.29,
-      "sma200": 392.75
+      "price": 331.88,
+      "sma200": 392.74
     },
     "TLT": {
       "on": false,
-      "price": 79.92,
+      "price": 79.87,
       "sma200": 83.3
     },
     "XLV": {
       "on": true,
-      "price": 176.33,
-      "sma200": 163.3
+      "price": 177.81,
+      "sma200": 163.31
     },
     "XLP": {
       "on": true,
-      "price": 87.31,
-      "sma200": 85.26
+      "price": 87.03,
+      "sma200": 85.25
     }
   },
   "regime": {
     "risk_on": false,
-    "spy": 730.52,
+    "spy": 731.72,
     "spy_sma200": 736.16,
     "meaning": "downtrend: no new stock buys",
-    "time": "2026-12-21T14:46:21.756667+00:00"
+    "time": "2026-12-21T15:46:32.226293+00:00"
   },
   "ai_tries": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "n": 1
   },
   "stops": {
     "META": {
       "qty": 10.0,
       "trail_percent": 10.0,
-      "stop_price": 660.213,
-      "high": 733.57
+      "stop_price": 662.292,
+      "high": 735.88
     },
     "AAPL": {
       "qty": 20.0,
@@ -1082,266 +1588,265 @@
     }
   },
   "last_ai": {
-    "time": "2026-12-18T15:46:22.865468+00:00",
-    "summary": "No trades. SPY is still below its 200-day average, so buys are blocked. AAPL (~$335) is about 8% above its 200-day and META (~$713) is well above its 200-day, so neither sell trigger fired.",
-    "plan": "Hold AAPL and META and let the 10% trailing stops work. Trim AAPL if it closes below its 200-day (~$310). Trim META if it closes below its 200-day (~$628), and consider trimming it before the late-January earnings, especially if RSI stays overbought. Keep the cash until SPY reclaims its 200-day (~$736) and holds. Then consider V on a pullback toward ~$413-420, or LLY on a confirmed reversal. Don't chase the tech relief bounce in AVGO, AMD or TSLA.",
+    "time": "2026-12-21T15:46:32.226293+00:00",
+    "summary": "No trades. SPY (731.72) is still just below its 200-day (736.16), so buys are blocked. AAPL (~$341) and META (~$730) are both above their 200-days, so my sell triggers haven't fired.",
+    "plan": "Hold AAPL and META and let the 10% trailing stops work. Trim AAPL if it closes below its 200-day (~$311). Trim META if it closes below its 200-day (~$628). Consider trimming META before the late-January earnings, since RSI is near 70. Keep the cash until SPY reclaims its 200-day and holds for a few days. Then consider V on a pullback toward $415-420, or LLY on a confirmed reversal. Don't chase the tech bounce in AMD, AVGO, TSLA or MSFT. Avoid names below their 200-days.",
     "risk": {
-      "risk_level": "high",
+      "risk_level": "medium",
       "max_new_buys_usd": 0,
       "avoid_tickers": [],
-      "notes": "No new buys today. SPY is at 722.95, below its 200-day average of 735.85. The code already blocks new stock buys in that case, so I'm keeping the limit at 0 and the call is the same as the last several days.\n\nConditions have improved a little. VIX has fallen to 18.9 from 24.6 a month ago, and XLK is up 6.5% over 5 days. But the broad trend is still down, and only XLY is above its 50-day average. The tech bounce looks like a relief rally led by sector flows. It isn't confirmed by stock-specific strength: NVDA, MSFT and GOOGL are still below their 200-day averages, and AAPL is lagging.\n\nConcentration: the AI sleeve holds only AAPL ($6.7k) and META ($7.6k), about $14.3k of the $34.6k max. Both are large tech positions that move together, and the sleeve has plenty of room. Room is not a reason to buy.\n\nEarnings: META reports in 40 days (Jan 27) and AAPL in 41 days (Jan 28). Neither is inside the near-term window, but META is up 9.6% and overbought (RSI about 70), so consider trimming it before earnings. Keep the 10% trailing stops in place.\n\nSetups: nothing is clean enough to override the trend block.\n- AVGO, AMD and TSLA only just crossed their 200-day averages. They are very volatile (75%, 104% and 72% annualized), and they are headline-driven spikes with thin margins.\n- V is the best trend, but it is close to its high.\n- LLY is breaking down through its 20-day and 50-day averages.\n- COST is below its 20-day and 50-day averages.\n\nNothing is on the avoid list. The names below their 200-day averages (NVDA, MSFT, GOOGL, JPM and XOM) are already blocked by the code rule, and there is no specific red flag beyond that.\n\nTrade count: no trades needed, which also avoids overtrading. Revisit if SPY reclaims 735.85 and holds. Then V on a pullback, or LLY on a confirmed reversal, would be the candidates."
+      "notes": "No new buys today. SPY is at 731.72, still below its 200-day average of 736.16, so the code already blocks buys. It's a close call, and the tape is improving: VIX fell from 26.6 to 17.5, and XLK is up 9.8% over 5 days. I'm lowering risk from high to medium, but a 0.6% gap isn't a confirmed trend change. If SPY reclaims the 200-day and holds for a few days, buying could resume in small steps. The sleeve has $20k of room, so room isn't the constraint.\n\nConcentration: AAPL and META are the only sleeve holdings, about $14.6k in total, and both are mega-cap tech. Any new buys should go to non-tech names first, such as V (the best trend, but within 2% of its high, so wait for a pullback toward $415-420) or LLY (wait for a confirmed reversal). Don't chase the tech bounce in AMD, AVGO, TSLA or MSFT. Those are up sharply on sector momentum, and the analysts rate all of them neutral.\n\nEarnings: META reports in 37 days and AAPL in 38 days. That is outside the immediate window, but both fall in late January. META is stretched at RSI ~70, so avoid adding to it and consider trimming before earnings. JPM reports in 24 days and is below its 200-day, so don't buy it.\n\nOvertrading: no changes needed. Stay patient and make no trades without a clear setup.\n\nNo ticker has a real red flag, so avoid_tickers is empty. Names below their 200-day (NVDA, GOOGL, JPM, XOM) are already blocked by the code."
     },
     "market": {
       "sectors": {
         "XLK (tech)": {
-          "5d_pct": 6.53,
-          "20d_pct": 3.4,
+          "5d_pct": 9.77,
+          "20d_pct": 12.75,
           "above_50d_avg": false
         },
         "XLF (financials)": {
-          "5d_pct": 1.21,
-          "20d_pct": -1.14,
+          "5d_pct": 2.24,
+          "20d_pct": 0.48,
           "above_50d_avg": false
         },
         "XLE (energy)": {
-          "5d_pct": 1.64,
-          "20d_pct": -1.83,
+          "5d_pct": 3.4,
+          "20d_pct": -0.53,
           "above_50d_avg": false
         },
         "XLV (healthcare)": {
-          "5d_pct": -0.75,
-          "20d_pct": 0.36,
+          "5d_pct": -0.32,
+          "20d_pct": 0.27,
           "above_50d_avg": false
         },
         "XLY (consumer discretionary)": {
-          "5d_pct": 1.8,
-          "20d_pct": 1.29,
+          "5d_pct": 2.11,
+          "20d_pct": 4.73,
           "above_50d_avg": true
         },
         "XLP (consumer staples)": {
-          "5d_pct": -0.09,
-          "20d_pct": -0.77,
+          "5d_pct": -2.26,
+          "20d_pct": -3.84,
           "above_50d_avg": false
         },
         "XLI (industrials)": {
-          "5d_pct": 1.43,
-          "20d_pct": 2.81,
-          "above_50d_avg": false
+          "5d_pct": 2.8,
+          "20d_pct": 6.52,
+          "above_50d_avg": true
         },
         "XLU (utilities)": {
-          "5d_pct": 2.69,
-          "20d_pct": -0.22,
+          "5d_pct": 1.23,
+          "20d_pct": -0.12,
           "above_50d_avg": false
         },
         "GLD (gold)": {
-          "5d_pct": -2.32,
-          "20d_pct": -0.71,
+          "5d_pct": -1.05,
+          "20d_pct": 2.76,
           "above_50d_avg": false
         },
         "TLT (long-term bonds)": {
-          "5d_pct": -1.79,
-          "20d_pct": -0.04,
+          "5d_pct": -3.01,
+          "20d_pct": -1.92,
           "above_50d_avg": false
         }
       },
-      "vix": 18.93,
-      "vix_1mo_ago": 24.56
+      "vix": 17.47,
+      "vix_1mo_ago": 26.62
     },
     "earnings": {
       "AAPL": {
         "date": "2027-01-28",
-        "days_until": 41
+        "days_until": 38
       },
       "MSFT": {
         "date": "2027-01-27",
-        "days_until": 40
+        "days_until": 37
       },
       "NVDA": {
         "date": "2027-02-24",
-        "days_until": 68
+        "days_until": 65
       },
       "AMZN": {
         "date": "2027-02-04",
-        "days_until": 48
+        "days_until": 45
       },
       "GOOGL": {
         "date": "2027-02-03",
-        "days_until": 47
+        "days_until": 44
       },
       "META": {
         "date": "2027-01-27",
-        "days_until": 40
+        "days_until": 37
       },
       "AVGO": {
         "date": "2027-03-03",
-        "days_until": 75
+        "days_until": 72
       },
       "TSLA": {
         "date": "2027-01-27",
-        "days_until": 40
+        "days_until": 37
       },
       "AMD": {
         "date": "2027-02-02",
-        "days_until": 46
+        "days_until": 43
       },
       "JPM": {
         "date": "2027-01-14",
-        "days_until": 27
+        "days_until": 24
       },
       "V": {
         "date": "2027-01-26",
-        "days_until": 39
+        "days_until": 36
       },
       "LLY": {
         "date": "2027-02-03",
-        "days_until": 47
+        "days_until": 44
       },
       "COST": {
         "date": "2027-03-04",
-        "days_until": 76
+        "days_until": 73
       },
       "XOM": {
         "date": "2027-01-29",
-        "days_until": 42
+        "days_until": 39
       }
     },
     "research": [
       {
         "signal": "neutral",
         "confidence": 0.3,
-        "thesis": "AAPL at $335.08 is about 7.9% above its 200-day average (310.62), so the desk's downtrend rule does not apply. It is still below both the 20-day (344.74) and 50-day (345.45) averages, and it has lagged XLK sharply over five days (-1.0% vs +6.5%), which points to Apple-specific weakness rather than a sector move. Versus the prior neutral call at $327.01, the price is about 2.4% higher, but no level has been reclaimed and the headlines (iOS leak legal matter, malware report, India repair program) are immaterial, so the view stays neutral with no new buying. Earnings are 41 days out and do not affect the near-term setup.",
-        "key_risk": "Apple keeps underperforming a strong tech tape, and a failed retest of the ~345 moving-average cluster could push the stock back toward the 100-day low of 302.20.",
+        "thesis": "AAPL at $340.70 is about 9.5% above its 200-day average (311.05), so the downtrend rule does not apply. It is still below both the 20-day (344.75) and 50-day (345.59) averages, and it has lagged XLK badly over five days (+2.4% vs +9.8%), which points to Apple-specific relative weakness. Versus the prior neutral call at $335.08, the price is about 1.7% higher, but no key level has been reclaimed and the patent damages headline (award cut to about $2B) is a minor legal item, so the view stays neutral with no new buying.",
+        "key_risk": "A sector-wide tech rally that pulls AAPL through its 50-day average near $345 and toward the 100-day high of $358.57 would turn the setup bullish quickly, while a loss of the $302 100-day low would flip the trend picture.",
         "ticker": "AAPL",
-        "price": 335.08,
+        "price": 340.7,
+        "above_200d": true
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.4,
+        "thesis": "MSFT at $463.86 has reclaimed its 200-day average ($449.67), about 3% above it, which is the material change from the prior bearish note at $447.61 and removes the trend-rule objection to holding. It is still below the 50-day ($500.47), the 20-day move (-4.4%) badly trails XLK (+12.8%), and the 50-day is overhead, so the trend is repairing rather than confirmed. Earnings are about 37 days out, outside the window, so no event-driven overlay applies.</thesis>\n<parameter name=\"key_risk\">A fall back below the 200-day near $450 would invalidate the reclaim, and the Copilot paid seat growth slowdown suggests the AI-monetization story is weaker than the headlines imply, so the rebound could fade quickly against 38% annualized volatility.",
+        "ticker": "MSFT",
+        "price": 463.86,
+        "above_200d": true
+      },
+      {
+        "signal": "bearish",
+        "confidence": 0.5,
+        "thesis": "NVDA at 143.13 remains below its 50-day (172.42) and 200-day (198.75) averages and is down 36% over 60 days, so the downtrend is intact and the desk would not buy. Since the prior bearish view at 136.67, the stock is up about 4.7% and has cleared its 20-day average (140.25), but the 5-day gain of 15.9% is largely a broad tech rally (XLK +9.8% over 5 days) rather than a stock-specific break of a key resistance level; the 50-day remains overhead near 172. Headlines are mixed (export-control tightening and a Senate chip package are negatives, the activist board proposal and the Huang reinstatement disclosure are ambiguous), and none changes the trend picture. Earnings are 65 days out, so no event distortion applies.",
+        "key_risk": "A sustained break above the 50-day (~172) on strong volume would invalidate the downtrend call and could force a sharp short-covering move given the rapid 5-day rebound and elevated 131% realized volatility.",
+        "ticker": "NVDA",
+        "price": 143.13,
+        "above_200d": false
+      },
+      {
+        "signal": "neutral",
+        "confidence": 0.5,
+        "thesis": "AMZN at 268.17 sits above its 20-, 50- and 200-day averages (256.2 / 256.7 / 250.0), so the desk's trend rule is met and the stock is eligible, with RSI at 55.9 not overbought. Since the prior neutral view at 264.52 (about 1.4% lower), the move tracks a broad tech rally (XLK +9.8% over 5 days, VIX down from 26.6 to 17.5), and the headlines (AI recommendations partnership, data center JV, nuclear collaboration, drone delivery, 007 game sequel) are not material to near-term earnings or the price trend. The stock is about 5.6% below its 1-year high of 284.12, so there is no confirmed breakout; with earnings about 45 days out, outside the near-term window, I would keep the neutral view.",
+        "key_risk": "The rally is sector-wide and fast (XLK +9.8% in 5 days), so a tech pullback could quickly erase the gains and push the stock back toward its 50-day average near 257.",
+        "ticker": "AMZN",
+        "price": 268.17,
         "above_200d": true
       },
       {
         "signal": "bearish",
         "confidence": 0.4,
-        "thesis": "MSFT at $447.61 is still a hair below its 200-day average ($449.37), and below its 50-day ($501.80), so the desk's trend rule still reads downtrend and it is not a buy. Versus the prior bearish note at $438.10, the stock is up about 2.2% and the gap to the 200-day has narrowed from about 2.5% to about 0.4%, a real but not yet confirmed improvement. The 5-day move (+1.8%) badly lags XLK (+6.5%), which keeps the relative-weakness argument intact; the headlines (government AI safety agreement, Bosch cockpit work) are mild and do not justify a change in view, and earnings are about 40 days out, outside the window.",
-        "key_risk": "The stock sits right on its 200-day, so a close and hold above roughly $449 with sector leadership could flip the trend rule quickly and trigger a sharp short-covering rally, and VIX has already dropped from 24.6 to 18.9.",
-        "ticker": "MSFT",
-        "price": 447.61,
-        "above_200d": false
-      },
-      {
-        "signal": "bearish",
-        "confidence": 0.5,
-        "thesis": "NVDA at 136.67 is still below its 20-day (139.15), 50-day (174.05) and 200-day (198.9) averages, and it is down 39% over 60 days, so the downtrend holds and the desk would not buy. Since the prior bearish view at 133.71, the stock is up about 2.2% and the 5-day gain of 7.3% sits inside a broader tech rally (XLK +6.5% over 5 days), which looks like a relief bounce rather than a trend change; nothing has broken a key level in the bullish direction. The headlines (export-control reporting rules, the Commerce-linked China probe, a reported Foxconn chip theft, a Lutnick testimony) are mostly negative or unresolved and do not change the thesis. Earnings are 68 days out, outside the 5-day window, so no event-driven distortion applies.",
-        "key_risk": "A rapid rotation back into tech or a benign resolution of the export-control and China probe headlines could push the stock through the 20-day and toward the 50-day near 174, forcing a bearish call to be revised.",
-        "ticker": "NVDA",
-        "price": 136.67,
-        "above_200d": false
-      },
-      {
-        "signal": "neutral",
-        "confidence": 0.5,
-        "thesis": "AMZN is at 264.52, above its 20-, 50- and 200-day averages (255.1 / 256.6 / 249.7), so the desk's trend rule is met and the stock is eligible. Since the prior neutral view at 258.15, the price is up about 2.5%, but the move tracks a sector-wide tech rally (XLK +6.5% over 5 days) and no company-specific development is material. The headlines are mostly minor, except the New York City Delivery Protection Act targeting Amazon's DSP model, which is a real but slow-moving regulatory risk. Earnings are 48 days out, outside the near-term window, and the stock sits about 7% below its 1-year high of 284.12, so there is no clear breakout signal; I would keep the neutral view.",
-        "key_risk": "The sharp sector-wide tech rally could reverse, which would pull AMZN back toward its 50-day average (256.6) and erase the thin trend margin, while the NYC DSP legislation could add cost pressure on delivery operations.",
-        "ticker": "AMZN",
-        "price": 264.52,
-        "above_200d": true
-      },
-      {
-        "signal": "bearish",
-        "confidence": 0.45,
-        "thesis": "GOOGL at $279.45 is still below its 50-day (297.41) and 200-day (334.16) averages and is down 18% over 60 days, so the trend remains down and the desk won't buy. Versus the prior bearish call at $276.68, the stock is up about 1% with no company headlines; the move is mostly sector-driven (XLK +6.5% over 5 days) and the VIX has fallen from 24.6 to 18.9, so the recent bounce is broad risk-on rather than stock-specific. Price has just reclaimed the 20-day average (279.39), which is not a trend change, so I keep the bearish lean but lower confidence from 0.5 because the setup is less clean. Earnings are 47 days out, so they don't affect this window.",
-        "key_risk": "A broad tech rally that carries GOOGL above the 50-day (~$297) would invalidate the bearish trend read quickly, and the lack of any headlines means the data gives no company-specific catalyst either way.",
+        "thesis": "GOOGL at $295.69 is still well below its 200-day average ($334.16) and is down 14% over 60 days, so the desk's downtrend rule still applies and we won't buy. Since the prior bearish call at $279.45, the stock is up about 6% to just under its 50-day average ($296.35), but there are no company headlines and the move tracks the sector (XLK +9.8% over 5 days) as VIX fell from 26.6 to 17.5. That is a broad risk-on bounce, not a trend change, so I keep the bearish lean but cut confidence from 0.45 because price is now testing the 50-day.",
+        "key_risk": "A sustained close above the 50-day (~$296) and a move toward the 200-day ($334) would invalidate the bearish trend call quickly, and with a 48% annualized volatility and earnings 44 days out, the window for a sharp reversal is wide.",
         "ticker": "GOOGL",
-        "price": 279.45,
+        "price": 295.69,
         "above_200d": false
       },
       {
         "signal": "neutral",
-        "confidence": 0.45,
-        "thesis": "META at 713.25 passes the desk's trend filter (above the 200-day at 628, 50-day at 650, and 20-day at 644), so it is not in a downtrend. But the move is stretched: +19.6% over 20 days, RSI14 at 69.6, and price is still about 8% below the 100-day high of 777.73, with no confirmed breakout. Nothing material changed since the prior neutral view at 699: price is up about 2% with no break of 778 or the 50-day, and the headlines (UK Ofcom penalty ruling, enterprise Muse AI plans for 2027, internal AI token budgets) are not clear catalysts. Earnings are 40 days out, outside the 1-3 month window's near-term event risk, so I stay neutral and would wait for a pullback toward the 50-day or a close above 778 before getting more constructive.",
-        "key_risk": "A break above the 777.73 high on continued AI enthusiasm could trigger a fast move higher that a neutral stance would miss, while a sharp reversal from an overbought RSI with 49.5% annualized volatility could push the stock back toward the 650 50-day.",
+        "confidence": 0.5,
+        "thesis": "META at 730.27 passes the trend filter (above the 200-day at 628, 50-day at 650, and 20-day at 652), so it is not in a downtrend. Since the prior neutral view at 713, price is up about 2.4% but still about 6% below the 100-day and 1-year high of 777.73, with no confirmed breakout. RSI14 is 69.8 after a +30% 20-day move, so the stock is stretched, and the new Scam Ad lawsuit ruling is a legal overhang rather than a catalyst, so I keep neutral and would wait for a pullback toward the 50-day or a close above 778.",
+        "key_risk": "A close above 777.73 on volume would confirm a breakout and could push the stock much higher, while a sharp reversal from overbought levels with 43% annualized volatility could erase the recent gains quickly.",
         "ticker": "META",
-        "price": 713.25,
+        "price": 730.27,
         "above_200d": true
       },
       {
         "signal": "neutral",
         "confidence": 0.35,
-        "thesis": "AVGO at $388.71 is above its 200-day average ($368.21), so the desk's trend filter now permits a buy, but nothing material changed since my prior neutral call at $379.37: the stock is up about 2.5% since then, still 16% above its 50-day ($334.72), and RSI is 72.8 after a 10.9% five-day move. The SpaceX-Broadcom partnership headline that drove the spike was publicly denied, so the rally lacks a confirmed catalyst, and 20-day volatility of 75% annualized makes the risk/reward poor for a fresh entry. I'd wait for a pullback toward the 50-day (~$335) or confirmed AI-revenue news before buying.",
-        "key_risk": "Being neutral risks missing a continued AI-driven breakout, since momentum and the reclaimed 200-day could carry the stock toward the $427 100-day high if sector strength persists.",
+        "thesis": "AVGO at $393.51 is 7% above its 200-day ($368.54), so the trend filter permits a buy, but the stock is 17% above its 50-day ($335.41) with RSI 70.3 after a 29% 20-day gain, which leaves little margin of safety for a fresh entry. Since my prior neutral call at $388.71 (about +1.2% since), the material changes are the new OpenAI financing-guarantee headline, which adds customer concentration and a contingent liability, and the UBS top-pick note, plus 20-day volatility falling from 75% to 58.5%; none of these is a confirmed revenue catalyst, so I stay neutral and would revisit near the 50-day (~$335) or on confirmed AI-revenue news.",
+        "key_risk": "A momentum continuation driven by AI-chip demand could push the stock well above $427 (the 100-day high) and leave a neutral view looking too cautious, while the earnings date (about 72 days out) is far enough that it does not affect the near-term call.",
         "ticker": "AVGO",
-        "price": 388.71,
+        "price": 393.51,
         "above_200d": true
       },
       {
         "signal": "neutral",
         "confidence": 0.3,
-        "thesis": "TSLA at $388.36 is now 2.5% above its 200-day average ($379.03), so it passes the desk's trend rule for the first time in this review, after sitting just below it at $377. Price is also above the 20-day ($381.5) and 50-day ($381.5), but the margins are thin, RSI is a neutral 40.7, and the 100-day range is wide ($308.6 to $424.86), so the stock is mid-range with no confirmed breakout. Headlines are mixed (Cybercab collision and navigation incidents, a $12M SVP sale, versus a prior analyst target adjustment), and with 71.5% annualized volatility and no earnings until 2027-01-27, I see no clear edge.",
-        "key_risk": "The stock is only about 2.5% above its 200-day average at 71.5% annualized volatility, so a routine swing could push it back below the trend line and flip the desk's rule within days.",
+        "thesis": "TSLA at $396.51 is 4.6% above its 200-day average ($379.05) and above the 20-day ($384.27) and 50-day ($381.89), so it passes the desk's trend rule, but the margin is modest and it sits mid-range inside a 100-day band of $311 to $425. The 5-day gain of 9.4% came while RSI is 39.2, so the stock is recovering rather than in overbought momentum, and it has not yet broken the $424.86 100-day high. Versus the prior neutral view at $388, the only material change is price moving above the 50- and 200-day averages; headlines (Germany pilot shuttle, Arizona robotaxi approval, Texas grant) are incremental and not clearly tied to earnings or guidance.",
+        "key_risk": "Realized and implied volatility is very high (66.5% annualized), so a move back below the 200-day ($379) would erase the trend signal quickly, and the 5-day rally could reverse as sector tailwinds from tech (XLK +9.8% in 5 days) fade.",
         "ticker": "TSLA",
-        "price": 388.36,
+        "price": 396.51,
         "above_200d": true
       },
       {
         "signal": "neutral",
-        "confidence": 0.45,
-        "thesis": "AMD at 503.21 now clears both the 200-day (452.27) and the 50-day (493.74), which was the confirmation my prior neutral view said was missing, so the trend gate is passed and the medium-term structure has improved. However, the move is still a headline-driven spike (+19.8% in 5 days on reported easing of China export rules, after a -20% 60-day decline), the 20-day change is only +2.8%, and the stock remains about 22% below its 1-year high of 649.53. Volatility of about 104% annualized and an RSI of 61.7 argue against chasing, and a $4.2M insider sale is a minor negative signal.",
-        "key_risk": "The export-restriction rally is a policy headline that could reverse, and with roughly 100% annualized volatility a loss of the 50-day (493.74) would likely erase the gains quickly.",
+        "confidence": 0.4,
+        "thesis": "AMD at 500.29 is above its 200-day (453.86) and 20-day (444.89) averages, so the trend gate is passed, but it is only about 1.7% above the 50-day (491.79), and the stock is still roughly 23% below its 1-year high of 649.53. The +22% 5-day move and 91.6% annualized volatility come with no headlines in the data to explain them, so the rally's durability is unconfirmed. Nothing material changed since my prior neutral view at 503.21: price is flat, the 50-day is still just below, and earnings are 43 days out, outside the 5-day window.",
+        "key_risk": "The unexplained +22% five-day spike could fully retrace if the underlying catalyst (previously cited as China export easing) doesn't hold, and a close below the 50-day around 492 would put the stock back into a weaker setup.",
         "ticker": "AMD",
-        "price": 503.21,
+        "price": 500.29,
         "above_200d": true
       },
       {
         "signal": "bearish",
         "confidence": 0.4,
-        "thesis": "JPM at 304.11 is below its 20-day (311.0), 50-day (326.5) and 200-day (325.7) averages, and down 10% over 60 days, so the trend is still down and the desk should not buy. Since my last bearish call at 298.5 the stock is up about 2%, but it has not reclaimed any of those averages and has not broken the 100-day low of 290.49, so the call stands with slightly lower confidence. The recent headlines (GlobalFoundries financing, post-quantum timeline, an ETF launch, the debanking report) do not change earnings power, and earnings on 2027-01-14 are 27 days out, outside the near-term window.",
-        "key_risk": "The stock is oversold (RSI 32.8, earlier 24.5) and VIX has fallen from 24.6 to 18.9, so a risk-on rally that pushes price back above the 50-day would invalidate the bearish trend call quickly.",
+        "thesis": "JPM at 305.85 is still below its 20-day (310.8), 50-day (325.9) and 200-day (325.8) averages, and down 10.8% over 60 days, so the trend is down and the desk should not buy. Since the last bearish call at 304.11 the stock is up about 0.6%, but it has not reclaimed any of those averages and remains above the 100-day low of 290.49, so nothing material has changed. The Jefferies price-target cut to $315 from $360 is a mild negative, and the 5-day bounce of 4% is occurring with financials (XLF) still below their 50-day average, so it does not change the view.",
+        "key_risk": "The RSI of 32.9 and a VIX that fell from 26.6 to 17.5 suggest the stock is oversold in a risk-on tape, so a sharp rebound toward the 50-day near 326 could invalidate the bearish trend call quickly.",
         "ticker": "JPM",
-        "price": 304.11,
+        "price": 305.85,
         "above_200d": false
       },
       {
         "signal": "bullish",
         "confidence": 0.3,
-        "thesis": "V is in a clear uptrend: $429.77 sits above its 20-, 50- and 200-day averages (426, 417, 359), the 60-day gain is +16.8%, and the VIX fell from 24.6 to 18.9, a risk-on backdrop. Versus the prior bullish view at $421.84, the only material change is about +1.9% in price; the two headlines are product and benefits marketing plus a third-party incident with no reported impact, so neither changes the thesis. Earnings are 39 days out, outside the 1-3 month window's near-term event risk, so the view rests on trend rather than a catalyst.",
-        "key_risk": "Price is about 2.3% below the 100-day and 1-year high of $439.75, so a failed breakout there could bring a pullback toward the 20-day average, and the third-party security incident could resurface as a sentiment or regulatory issue.",
+        "thesis": "V remains in a clear uptrend: $431.80 is above its 20-, 50- and 200-day averages (427, 418, 360), and the 60-day gain is +17.6%. Since the prior bullish view at $429.77, price is up only about 0.5% and nothing material has changed; the MoonPay stablecoin card headline is a minor partner-product announcement with no quantifiable financial impact. Earnings are 36 days out, outside the near-term event window, so the view rests on trend and a risk-on backdrop (VIX down to 17.5 from 26.6).",
+        "key_risk": "The stock is within about 2% of its 1-year high of $439.75 after a +17.6% 60-day run, so a breakout failure or a risk-off move in a low-VIX market could produce a sharp pullback before the January earnings report.",
         "ticker": "V",
-        "price": 429.77,
+        "price": 431.8,
         "above_200d": true
       },
       {
         "signal": "neutral",
         "confidence": 0.4,
-        "thesis": "LLY at $1,300 is about 13% above its 200-day average (1,152), so it passes the desk's trend rule, but it is 3.8% below the 50-day (1,351) and 5.7% below the 20-day (1,379), and the 5-day move is -5.4%. RSI at 31 is oversold, which argues for a bounce, but the prior view's condition to add (the 50-day holding) has failed and there is no confirmed reversal yet. Compared with the prior neutral view at $1,321, the price has slipped about 1.6% and RSI is slightly lower, while the headlines (Foundayo Europe launch, Edison collaboration, $65M PeptiDream upfront) are incremental and do not change the setup. Earnings are 47 days out, so no event adjustment applies.",
-        "key_risk": "The stock is breaking down through its short- and intermediate-term averages; if it loses the 200-day (~1,152) the desk's trend rule would flip to a sell or avoid signal, while a sharp rebound above the 50-day (~1,351) would support adding.",
+        "thesis": "LLY at $1,309 is about 13.5% above its 200-day average (1,153), so it passes the desk's trend rule, but it remains below the 50-day (1,354) and 20-day (1,378), and the 5-day move is -3.9%. RSI of 34.6 is near oversold, which supports a bounce, but there is no confirmed reversal, and healthcare (XLV) is below its 50-day while tech and industrials lead. Versus the prior neutral view at $1,300, nothing material has changed: the price is about 0.7% higher, the only new headline is a Truist price-target raise (incremental), and earnings are 44 days out, so there is no event adjustment.",
+        "key_risk": "A close below the 200-day (~1,153) would break the trend rule and could trigger further selling, while a sector rotation away from healthcare could keep the stock pinned under its 50-day.",
         "ticker": "LLY",
-        "price": 1300.03,
+        "price": 1309.19,
         "above_200d": true
       },
       {
         "signal": "neutral",
-        "confidence": 0.35,
-        "thesis": "COST at $1,032.52 is above its 200-day ($985.95), so it passes the desk's trend test with about a 4.7% cushion. It is still below the 20-day ($1,071) and 50-day ($1,046), and the 20-day change is -5.6%, so the short-term trend is weak even though RSI(14) at 33.7 is not deeply oversold. Since the last neutral note at $1,016.50 the price is up about 1.6%, VIX has eased to 18.9 from 21.3, and the headlines (Taiwan price adjustments, routine executive share sale, partner product launches) are not material, so I'm holding neutral rather than changing the view.",
-        "key_risk": "A close below the 200-day near $986 would break the trend test and likely trigger further selling, while a failure to reclaim the 50-day near $1,046 would keep the stock in a weak range; earnings are about 76 days out, so no event risk falls inside the window.",
+        "confidence": 0.4,
+        "thesis": "COST at $1,026.35 is still above its 200-day average ($986.13), so it passes the desk's trend test, but the cushion has narrowed to about 4% from about 4.7% in the December note. It is below its 20-day ($1,067.52) and 50-day ($1,047.51) averages, the 20-day change is -7.1%, and RSI(14) at 34.4 is weak but not signaling a washout. Nothing material has changed since the last neutral view at $1,032.52: the headlines (Aqua Sola Ontario launch, fiscal Q1 sales and tariff refund progress) are incremental, and the next earnings date is about 73 days away, so no event is due in the window. Staying neutral; the setup is not strong enough to buy against weak short-term momentum.",
+        "key_risk": "A close below the 200-day average near $986 would break the trend test and likely trigger further selling, while a rebound above the 50-day near $1,048 would argue the pullback is over; both could happen quickly given the 20-day drawdown.",
         "ticker": "COST",
-        "price": 1032.52,
+        "price": 1026.35,
         "above_200d": true
       },
       {
         "signal": "bearish",
-        "confidence": 0.45,
-        "thesis": "XOM at $152.82 is still below its 20-day (157.68), 50-day (167.20) and 200-day (157.52) averages, so it fails the desk's trend filter and we would not buy. Since the prior bearish call at $149.85, the stock is up about 2% and the only new item is a Mizuho upgrade to Outperform, which is a sentiment positive but not a level break or fundamental change. Energy (XLE) remains below its 50-day, so the weakness is still sector-wide, and the 100-day high of 187.26 is about 22% above the price.",
-        "key_risk": "The stock is only about 3% below its 200-day average and RSI is 34.8, so a reclaim of the 200-day on a sector rotation into energy could quickly flip the trend picture and make this bearish call wrong.",
+        "confidence": 0.4,
+        "thesis": "XOM at $155.34 is still below its 50-day (166.95) and only about 1.4% below its 200-day (157.55), so it fails the desk's trend filter and we would not buy. Since the prior bearish call at $152.82, the stock is up about 1.6% with no new headlines or fundamental change, so the view is unchanged; the energy sector (XLE) is also below its 50-day, so the weakness is sector-wide. Earnings are 39 days out, outside the event window.",
+        "key_risk": "The price is close to the 200-day average, so a sustained reclaim of 157.5 plus a close above the 50-day at 167 would flip the trend read quickly, and the stock is about 22% below its 100-day high of 187.26, leaving room for a sharp rebound if oil or sector sentiment turns.",
         "ticker": "XOM",
-        "price": 152.82,
+        "price": 155.34,
         "above_200d": false
       }
     ],
     "regime": {
       "risk_on": false,
-      "spy": 722.95,
-      "spy_sma200": 735.85,
+      "spy": 731.72,
+      "spy_sma200": 736.16,
       "meaning": "downtrend: no new stock buys"
     },
     "approved": [],
     "rejected": [],
     "code_orders": []
   },
-  "last_ai_date": "2026-12-18"
+  "last_ai_date": "2026-12-21"
 }
