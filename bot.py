@@ -39,7 +39,7 @@ WATCHLIST = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "A
              "JPM", "V", "LLY", "COST", "XOM"]
 
 RESEARCH_MODEL = os.getenv("RESEARCH_MODEL", "claude-haiku-5-5")   # researchers (cheap)
-MANAGER_MODEL = os.getenv("MANAGER_MODEL", "claude-sonnet-5-5")    # risk + portfolio manager
+MANAGER_MODEL = os.getenv("MANAGER_MODEL", "claude-opus-5-6")      # risk + portfolio manager
 
 MAX_STOCK_PCT = 0.07          # max 7% of the account in any one stock
 TRAIL_PCT = 10.0              # trailing stop: sell if a stock drops 10% from its high
@@ -422,7 +422,7 @@ class Agents:
         system = (system + f"\n\nAlways give your final answer by calling the `{tool['name']}` "
                   "tool exactly once. Do not answer in plain text.")
         resp = self.client.messages.create(
-            model=model, max_tokens=max(max_tokens, 4000), system=system,
+            model=model, max_tokens=max(max_tokens, 8000), system=system,
             tools=[tool], tool_choice={"type": "auto"},
             messages=[{"role": "user", "content": prompt}])
         self.data["tokens"]["input"] += resp.usage.input_tokens
