@@ -1,0 +1,94 @@
+{
+ "start_equity": 100000.0,
+ "spy_start": 727.57,
+ "peak": 100000.0,
+ "halted": false,
+ "equity": [
+  {
+   "t": "2026-12-22T14:46:50.144178+00:00",
+   "e": 99951.99,
+   "spy": 727.57
+  }
+ ],
+ "trades": [
+  {
+   "time": "2026-12-22T14:47:02.946239+00:00",
+   "ticker": "PLTR",
+   "side": "buy",
+   "qty": 170,
+   "why": "Strongest 20-day momentum (+28%), up 15% in 5 days, holding near highs and not directly hit by chip export news.",
+   "status": "filled"
+  },
+  {
+   "time": "2026-12-22T14:47:07.430442+00:00",
+   "ticker": "META",
+   "side": "buy",
+   "qty": 47,
+   "why": "Green on a down day, +21.6% over 20 days, well above its 20-day average, with a raised-profile $880 target. Relative strength leader.",
+   "status": "filled"
+  },
+  {
+   "time": "2026-12-22T14:47:09.903971+00:00",
+   "ticker": "HOOD",
+   "side": "buy",
+   "qty": 201,
+   "why": "Up 15.6% in 5 days, above its 20-day average, with a large director share purchase. Smaller size because it is more volatile.",
+   "status": "filled"
+  }
+ ],
+ "journal": [
+  {
+   "time": "12/22 09:47",
+   "summary": "I bought the momentum leaders outside semiconductors: PLTR, META and a smaller HOOD position, keeping 15% in cash. Chips are falling on new export restrictions, so I avoided them and SOXL, and I did not chase SOXS after its 16% gap up against a strong 5-day market rebound. It is only 16 minutes after the open, so I skipped leveraged ETFs until the market shows direction.",
+   "plan": "Hold the winners and let the trailing stops work. I would add TQQQ or use the spare cash if the Nasdaq recovers the gap and chips stabilise. I would cut HOOD first, then reduce the others, if SPY breaks clearly below this morning's low or if PLTR or META lose their relative strength. I would consider SOXS only if chips make fresh lows after a failed bounce.",
+   "blocked": []
+  }
+ ],
+ "positions": [
+  {
+   "ticker": "HOOD",
+   "qty": 201.0,
+   "value": 14861.94,
+   "entry": 73.980846,
+   "price": 73.94,
+   "pl": -8.210046,
+   "pl_pct": -0.06
+  },
+  {
+   "ticker": "META",
+   "qty": 47.0,
+   "value": 34116.595,
+   "entry": 726.285745,
+   "price": 725.885,
+   "pl": -18.835015,
+   "pl_pct": -0.06
+  },
+  {
+   "ticker": "PLTR",
+   "qty": 170.0,
+   "value": 34811.75,
+   "entry": 204.898354,
+   "price": 204.775,
+   "pl": -20.97018,
+   "pl_pct": -0.06
+  }
+ ],
+ "ai_runs": {
+  "date": "2026-12-22",
+  "n": 1,
+  "last": "2026-12-22T14:46:50.144178+00:00"
+ },
+ "tokens": {
+  "input": 4685,
+  "output": 553
+ },
+ "model": "claude-opus-5-6",
+ "note": "",
+ "stops": {
+  "META": 667.8142,
+  "HOOD": 68.0248,
+  "PLTR": 188.3838
+ },
+ "cash": 16161.7,
+ "updated": "2026-12-22T14:47:10.871389+00:00"
+}
