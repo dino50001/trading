@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Risk bot</title>
+<style>body{margin:0;background:#101418;color:#e6e9ec;font:16px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 16px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:28px 0 8px}.big{font-size:40px;font-weight:650;font-variant-numeric:tabular-nums}.m{color:#9aa4ad}.g{color:#4cc38a}.r{color:#ff7a70}
+svg{width:100%;height:220px;display:block}.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #252c33;vertical-align:top}a{color:#7ab8ff}</style>
+<main><a href="./">Main bot</a><h1>Risk bot <span class="m" id="md"></span></h1><div class="big" id="eq">Waiting for its first run</div><div id="cmp" class="m"></div><p id="note" class="r"></p>
+<svg id="c" viewBox="0 0 800 220" preserveAspectRatio="none" role="img" aria-label="Risk bot vs SPY, percent change"></svg><div class="m" id="lg"></div>
+<h2>Holding now</h2><div class="w"><table id="p"></table></div><h2>What it's thinking</h2><p id="s" class="m">Nothing yet.</p><h2>Trades</h2><div class="w"><table id="t"></table></div></main>
+<script>
+const $=i=>document.getElementById(i),f=n=>'$'+Math.round(n).toLocaleString(),q=n=>(n>=0?'+':'')+n.toFixed(2)+'%',col=n=>n>=0?'g':'r';
+function rows(el,head,data){el.replaceChildren();[head,...data].forEach((r,i)=>{const tr=el.insertRow();r.forEach(c=>{const td=document.createElement(i?'td':'th');const[v,k]=Array.isArray(c)?c:[c];td.textContent=v;if(k)td.className=k;tr.append(td)})})}
+fetch('risk_data.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+const E=d.equity,l=E[E.length-1],me=(l.e/d.start_equity-1)*100,sp=l.spy&&d.spy_start?(l.spy/d.spy_start-1)*100:null;
+$('md').textContent=d.model;$('eq').textContent=f(l.e)+'  '+q(me);$('eq').className='big '+col(me);$('cmp').textContent=(sp===null?'':'SPY over the same time: '+q(sp)+'. ')+'Fake money. Updated '+new Date(d.updated).toLocaleString();$('note').textContent=d.note||'';
+const A=E.map(x=>(x.e/d.start_equity-1)*100),B=E.map(x=>x.spy?(x.spy/d.spy_start-1)*100:0),lo=Math.min(0,...A,...B),hi=Math.max(0,...A,...B),y=v=>210-(v-lo)/((hi-lo)||1)*200,L=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" points="${a.map((v,i)=>i/((a.length-1)||1)*800+','+y(v)).join(' ')}"/>`;
+$('c').innerHTML=`<line x1="0" x2="800" y1="${y(0)}" y2="${y(0)}" stroke="#39424b"/>`+L(B,'#9aa4ad')+L(A,'#7ab8ff');$('lg').textContent='Blue: risk bot. Gray: SPY.';
+rows($('p'),['Ticker','Value','Gain','Stop'],d.positions.map(p=>[p.ticker,f(p.value),[q(p.pl_pct),col(p.pl_pct)],d.stops&&d.stops[p.ticker]?'$'+d.stops[p.ticker].toFixed(2):'none']));
+const j=d.journal[d.journal.length-1];if(j)$('s').textContent=j.time+': '+j.summary+' Plan: '+j.plan;
+rows($('t'),['When','Trade','Why'],d.trades.slice(-40).reverse().map(t=>[new Date(t.time).toLocaleString([],{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}),t.side+' '+t.qty+' '+t.ticker+(t.status==='filled'?'':' ('+t.status+')'),t.why]))}).catch(()=>{});
+</script></html>
