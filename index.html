@@ -10,10 +10,10 @@
 <style>
   :root {
     --bg: #ffffff; --soft: #f5f6f7; --line: #eceef0; --text: #111418; --dim: #6b7280; --faint: #9ca3af;
-    --up: #00b35c; --down: #ff5000; --accent: var(--up);
+    --up: #00b35c; --down: #ff5000; --main: #00b35c; --risk: #e11d2e; --accent: var(--main);
     --upsoft: rgba(0,179,92,.10); --downsoft: rgba(255,80,0,.10);
   }
-  body.isdown { --accent: var(--down); }
+  #riskview { --accent: var(--risk); }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
@@ -39,6 +39,18 @@
   .up { color: var(--up); } .down { color: var(--down); }
   .sub { color: var(--faint); font-size: 12px; margin-top: 6px; }
 
+  .bots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .bots .label i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--main); }
+  .bots .label i.risk { background: var(--risk); }
+  .bots .big { font-size: 30px; }
+
+  /* which bot the details are for */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--soft); border-radius: 12px; padding: 4px; margin-top: 26px; }
+  .tabs button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--dim); padding: 9px; border-radius: 9px; cursor: pointer; }
+  .tabs button.on { background: var(--main); color: #fff; }
+  .tabs button.on[data-b="risk"] { background: var(--risk); }
+  [hidden] { display: none !important; }
+
   /* chart */
   .chart-wrap { position: relative; height: 300px; margin: 18px 0 6px; }
   .zoomhint { font-size: 11px; color: var(--faint); text-align: center; margin: -2px 0 8px; }
@@ -50,6 +62,7 @@
   .ranges button.on { background: var(--accent); color: #fff; }
   .legend { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--dim); }
   .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 3px; margin-right: 5px; background: var(--accent); }
+  .legend i.risk { background: var(--risk); }
   .legend i.spy { background: repeating-linear-gradient(90deg, var(--faint) 0 4px, transparent 4px 7px); }
 
   /* sections */
@@ -123,7 +136,7 @@
 
   .empty { color: var(--dim); font-size: 14px; padding: 8px 0; }
   footer { color: var(--faint); font-size: 12px; margin-top: 36px; text-align: center; }
-  @media (max-width: 460px) { .big { font-size: 34px; } .alloc { flex-direction: column; } .keys { width: 100%; } }
+  @media (max-width: 460px) { .bots { gap: 12px; } .bots .big { font-size: 22px; } .bots .chg { font-size: 13px; } .ranges { flex-wrap: wrap; } .legend { margin-left: 0; width: 100%; padding-left: 12px; } .alloc { flex-direction: column; } .keys { width: 100%; } }
 </style>
 </head>
 <body>
@@ -133,19 +146,32 @@
     <div class="pill" id="livebadge">Loading…</div>
   </div>
 
-  <div class="label">Account value</div>
-  <div class="big num" id="equity">—</div>
-  <div class="chg num" id="today"></div>
-  <div class="chg num" id="alltime" style="margin-top:2px"></div>
+  <div class="bots">
+    <div>
+      <div class="label"><i></i>Main bot</div>
+      <div class="big num" id="equity">—</div>
+      <div class="chg num" id="today"></div>
+      <div class="chg num" id="alltime" style="margin-top:2px"></div>
+    </div>
+    <div>
+      <div class="label"><i class="risk"></i>Risk bot</div>
+      <div class="big num" id="requity">—</div>
+      <div class="chg num" id="rtoday"></div>
+      <div class="chg num" id="ralltime" style="margin-top:2px"></div>
+    </div>
+  </div>
 
   <div class="chart-wrap" id="chart"></div>
   <div class="zoomhint">Drag to move · scroll or pinch to zoom · drag the price numbers to stretch <button onclick="resetView()">Reset</button></div>
   <div class="ranges" id="ranges">
     <button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button><button data-r="ALL">ALL</button>
-    <div class="legend"><span><i></i>Bot</span><span id="spylegend"><i class="spy"></i>Just SPY</span></div>
+    <div class="legend"><span><i></i>Main</span><span><i class="risk"></i>Risk</span><span id="spylegend"><i class="spy"></i>Just SPY</span></div>
   </div>
 
-  <h2>Bot's plan</h2>
+  <div class="tabs" id="tabs"><button data-b="main" class="on">Main bot</button><button data-b="risk">Risk bot</button></div>
+
+  <div id="mainview">
+  <h2>Main bot's plan</h2>
   <div class="card plan" id="plan"><div class="empty">Waiting for the first run…</div></div>
 
   <div class="stats" id="stats"></div>
@@ -164,6 +190,9 @@
 
   <h2>Activity</h2>
   <div id="trades"></div>
+  </div>
+
+  <div id="riskview" hidden><div class="empty" style="margin-top:20px">Waiting for its first run. It trades right after the main bot's hourly run, once the market is open.</div></div>
 
   <footer id="footer"></footer>
 </main>
@@ -185,10 +214,21 @@ const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); ret
 
 let D = null, pie = null, range = "1D", live = null, showAll = false, intraday = [];
 let lc = null, botS = null, spyS = null, botData = [], hovering = false, lastHead = null;
+let R = null, riskS = null, riskData = [];   // the risk bot's saved results and its chart line
 
 fetch("data.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); })
   .then(d => { D = d; renderAll(); if (LIVE_URL) { pollLive(); setInterval(pollLive, LIVE_EVERY_MS); } })
   .catch(() => { $("plan").innerHTML = `<div class="empty">No data yet. Run the bot once (GitHub → Actions → Run workflow).</div>`; });
+
+// The risk bot saves its own file about once an hour while the market is open. No file yet = it hasn't run.
+function loadRisk() {
+  return fetch("risk_data.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    if (!d.equity || !d.equity.length || (R && R.updated === d.updated)) return;
+    R = d; riskHead(); renderRisk();
+    if (D) drawChart(false);
+  }).catch(() => { if (!R) $("rtoday").innerHTML = `<span class="when">Waiting for its first run</span>`; });
+}
+loadRisk(); setInterval(loadRisk, 120000);
 
 // Next scheduled run: weekdays at :45, 14:45–20:45 UTC (Cloudflare timer)
 function nextRun() {
@@ -223,8 +263,6 @@ function headline(equity, prevClose) {
   $("equity").textContent = usd(equity);
   $("today").innerHTML = `<span class="${cls(day)}">${sgnUsd(day)} (${pct(day / (prevClose || start) * 100)})</span> <span class="when">Today</span>`;
   $("alltime").innerHTML = `<span class="${cls(all)}">${sgnUsd(all)} (${pct(all / start * 100)})</span> <span class="when">All time</span>`;
-  document.body.classList.toggle("isdown", all < 0);
-  colorChart();
 }
 
 function stats(equity, cash, spyNow) {
@@ -268,6 +306,51 @@ function holdings(pos, cash, equity) {
   }).join("") : `<div class="empty">All cash right now.</div>`;
 }
 
+function riskHead() {
+  if (!R || hovering) return;
+  const E = R.equity, last = E[E.length - 1], start = R.start_equity || E[0].e;
+  const dayOf = x => etParts(new Date(x.t)).date, today = dayOf(last);
+  const before = E.filter(x => dayOf(x) !== today).pop(), prev = before ? before.e : start;
+  const day = last.e - prev, all = last.e - start;
+  $("requity").textContent = usd(last.e);
+  $("rtoday").innerHTML = `<span class="${cls(day)}">${sgnUsd(day)} (${pct(day / prev * 100)})</span> <span class="when">${today === etParts(new Date()).date ? "Today" : "Last day"}</span>`;
+  $("ralltime").innerHTML = `<span class="${cls(all)}">${sgnUsd(all)} (${pct(all / start * 100)})</span> <span class="when">All time</span>`;
+}
+
+function renderRisk() {
+  const E = R.equity, last = E[E.length - 1], start = R.start_equity || E[0].e, all = (last.e / start - 1) * 100;
+  const spy = last.spy && R.spy_start ? (last.spy / R.spy_start - 1) * 100 : null, edge = spy === null ? null : all - spy;
+  let peak = start, mdd = 0;
+  E.forEach(x => { peak = Math.max(peak, x.e); mdd = Math.min(mdd, (x.e / peak - 1) * 100); });
+  const j = (R.journal || [])[(R.journal || []).length - 1];
+  const stat = (k, v, t, c) => `<div class="stat"><div class="label">${k}</div><div class="v num ${c}">${v}</div><div class="s">${t}</div></div>`;
+  const pos = (R.positions || []).slice().sort((a, b) => b.value - a.value), tr = (R.trades || []).slice(-40).reverse();
+  $("riskview").innerHTML = `
+    <h2>Risk bot's plan</h2>
+    <div class="card plan">
+      <div class="head"><span class="tag">Updated ${ago(R.updated)}</span><span class="next">${j ? "Decided " + esc(j.time) + " ET" : ""}</span></div>
+      ${R.note ? `<p class="down">${esc(R.note)}</p>` : ""}
+      <p>${esc(j ? j.summary : "No decision yet.")}</p>
+      ${j && j.plan ? `<div class="nextmove"><b>WHAT IT'S WATCHING FOR</b>${esc(j.plan)}</div>` : ""}
+    </div>
+    <div class="stats">
+      ${stat("Bot vs just holding SPY", edge === null ? "—" : pct(edge), edge === null ? "" : edge >= 0 ? "beating the market" : "behind the market", cls(edge || 0))}
+      ${stat("SPY since start", spy === null ? "—" : pct(spy), "the market", cls(spy || 0))}
+      ${stat("Cash", R.cash === undefined ? "—" : usd(R.cash, 0), "not invested", "")}
+      ${stat("Worst drop", pct(mdd), "from the high", mdd < 0 ? "down" : "")}
+    </div>
+    <h2>Holdings</h2>
+    <div class="rows">${pos.length ? pos.map(p => { const stop = (R.stops || {})[p.ticker];
+      return `<div class="row"><div><div class="t">${esc(p.ticker)}</div><div class="q num">${+p.qty} shares${stop ? " · stop " + usd(stop) : ""}</div></div>
+        <div class="r"><div class="val num">${usd(p.value)}</div></div><span class="badge num ${cls(p.pl_pct || 0)}" title="since bought">${pct(p.pl_pct || 0)}</span></div>`; }).join("")
+      : `<div class="empty">All cash right now.</div>`}</div>
+    <h2>Activity</h2>
+    ${tr.length ? tr.map(t => `<div class="act"><div class="dot ${t.side === "buy" ? "buy" : "sell"}">${t.side === "buy" ? "↗" : "↘"}</div>
+      <div><div class="w">${t.side === "buy" ? "Bought" : "Sold"} ${esc(t.ticker)}</div><div class="why">${esc(t.why)}</div>
+      <div class="why">${ago(t.time)}${t.status === "filled" ? "" : " · " + esc(t.status)}</div></div>
+      <div class="amt num">${+t.qty} shares</div></div>`).join("") : `<div class="empty">No trades yet.</div>`}`;
+}
+
 // Chart: real account history from Alpaca (saved by the bot each run) + live updates since then
 const DAY_MS = 864e5;
 // One point per minute (1D), per hour (1W) or per day (1M/ALL), like real trading charts.
@@ -292,6 +375,20 @@ function seriesFor(key) {
   const keep = {"1D": DAY_MS, "1W": 7 * DAY_MS, "1M": 31 * DAY_MS, "ALL": Infinity}[key];
   const newest = pts.length ? pts[pts.length - 1].x : Date.now();
   return pts.filter(p => newest - p.x <= keep).sort((a, b) => a.x - b.x);
+}
+
+// The risk bot's line. Its points snap to the main bot's time slots so both lines share one time axis.
+function riskFor(key, bot) {
+  if (!R) return [];
+  const slot = {}; bot.forEach(p => { slot[bucket(p.x, key)] = p.x; });
+  const pts = [];
+  R.equity.forEach(h => {
+    const b = bucket(Date.parse(h.t), key), x = slot[b] ?? b, last = pts[pts.length - 1];
+    if (last && last.x === x) last.y = h.e; else pts.push({x, y: h.e});
+  });
+  const keep = {"1D": DAY_MS, "1W": 7 * DAY_MS, "1M": 31 * DAY_MS, "ALL": Infinity}[key];
+  const newest = Math.max(bot.length ? bot[bot.length - 1].x : 0, pts[pts.length - 1].x);
+  return pts.filter(p => newest - p.x <= keep);
 }
 
 function spyFor(key, bot) {
@@ -336,11 +433,6 @@ function hoverFmt(t) {
   if (range === "1W") return d.toLocaleString(undefined, {...UTC, weekday: "short", hour: "numeric", minute: "2-digit"});
   return d.toLocaleDateString(undefined, {...UTC, weekday: "short", month: "short", day: "numeric"});
 }
-function colorChart() {
-  if (!botS) return;
-  const c = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#00b35c";
-  botS.applyOptions({lineColor: c, topColor: c + "33", bottomColor: c + "00", crosshairMarkerBackgroundColor: c});
-}
 function initChart() {
   const L = LightweightCharts;
   lc = L.createChart($("chart"), {
@@ -359,17 +451,28 @@ function initChart() {
   });
   spyS = lc.addLineSeries({color: "#c4c8cf", lineWidth: 1, lineStyle: L.LineStyle.Dashed, priceLineVisible: false,
                            lastValueVisible: false, crosshairMarkerVisible: false});
-  botS = lc.addAreaSeries({lineWidth: 2, priceLineVisible: true, priceLineStyle: L.LineStyle.Dotted, lastValueVisible: true});
-  colorChart();
-  // hover: the big number at the top shows the value where your finger/mouse is
+  const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+  const line = c => ({color: c, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerBackgroundColor: c});
+  riskS = lc.addLineSeries(line(css("--risk")));
+  botS = lc.addLineSeries(line(css("--main")));
+  // hover: the big numbers at the top show both bots' values where your finger/mouse is
   lc.subscribeCrosshairMove(param => {
-    const v = param.time !== undefined && param.seriesData && param.seriesData.get(botS);
-    if (!v || !botData.length) { if (hovering) { hovering = false; if (lastHead) headline(...lastHead); } return; }
+    if (param.time === undefined || !botData.length) {
+      if (hovering) { hovering = false; if (lastHead) headline(...lastHead); riskHead(); }
+      return;
+    }
     hovering = true;
-    const base = botData[0].value, ch = v.value - base;
-    $("equity").textContent = usd(v.value);
-    $("today").innerHTML = `<span class="${cls(ch)}">${sgnUsd(ch)} (${pct(ch / base * 100)})</span> <span class="when">${hoverFmt(param.time)}</span>`;
+    hoverAt(botData, param.time, "equity", "today");
+    if (R) hoverAt(riskData, param.time, "requity", "rtoday");
   });
+}
+function hoverAt(data, time, big, small) {
+  let v = null;
+  for (const p of data) { if (p.time > time) break; v = p.value; }   // newest value at or before that time
+  if (v === null) { $(big).textContent = "—"; $(small).innerHTML = `<span class="when">${hoverFmt(time)}</span>`; return; }
+  const base = data[0].value, ch = v - base;
+  $(big).textContent = usd(v);
+  $(small).innerHTML = `<span class="${cls(ch)}">${sgnUsd(ch)} (${pct(ch / base * 100)})</span> <span class="when">${hoverFmt(time)}</span>`;
 }
 function resetView() {
   if (!lc) return;
@@ -386,6 +489,9 @@ function drawChart(fit) {
   const spy = asData(spyFor(range, pts));
   botS.setData(botData);
   spyS.setData(spy);
+  riskData = asData(riskFor(range, pts));
+  riskS.applyOptions({pointMarkersVisible: riskData.length < 3});   // one or two points don't make a visible line yet
+  riskS.setData(riskData);
   $("spylegend").style.display = spy.length ? "" : "none";
   if (fit || first || wasFull) resetView();
 }
@@ -483,6 +589,12 @@ document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("on", x === b));
   range = b.dataset.r; drawChart(true);
 });
+function showBot(b) {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.b === b));
+  $("mainview").hidden = b !== "main"; $("riskview").hidden = b !== "risk";
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showBot(b.dataset.b));
+if (location.hash === "#risk") showBot("risk");
 setInterval(() => D && plan(), 30000);
 </script>
 </body>
