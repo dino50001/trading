@@ -81,7 +81,7 @@
     },
     {
       "date": "2026-12-24",
-      "equity": 99307.53,
+      "equity": 99359.42,
       "cash": 50033.75,
       "spy": 740.08
     }
@@ -345,51 +345,51 @@
     {
       "ticker": "AAPL",
       "qty": 20.062929266,
-      "market_value": 6933.146466,
+      "market_value": 6941.773526,
       "avg_entry": 346.797555,
-      "unrealized_pl": -24.62835,
-      "unrealized_pl_pct": -0.35
+      "unrealized_pl": -16.00129,
+      "unrealized_pl_pct": -0.23
     },
     {
       "ticker": "META",
       "qty": 10.638261404,
-      "market_value": 7828.483802,
+      "market_value": 7837.419942,
       "avg_entry": 650.849897,
-      "unrealized_pl": 904.572463,
-      "unrealized_pl_pct": 13.06
+      "unrealized_pl": 913.508603,
+      "unrealized_pl_pct": 13.19
     },
     {
       "ticker": "SPY",
       "qty": 33.561415599,
-      "market_value": 24815.981922,
+      "market_value": 24830.748945,
       "avg_entry": 740.00782,
-      "unrealized_pl": -19.728072,
-      "unrealized_pl_pct": -0.08
+      "unrealized_pl": -4.961049,
+      "unrealized_pl_pct": -0.02
     },
     {
       "ticker": "XLP",
       "qty": 53.985828645,
-      "market_value": 4797.180733,
+      "market_value": 4811.357412,
       "avg_entry": 92.44,
-      "unrealized_pl": -193.269267,
-      "unrealized_pl_pct": -3.87
+      "unrealized_pl": -179.092588,
+      "unrealized_pl_pct": -3.59
     },
     {
       "ticker": "XLV",
       "qty": 26.984157023,
-      "market_value": 4898.9872,
+      "market_value": 4904.370539,
       "avg_entry": 184.94,
-      "unrealized_pl": -91.4628,
-      "unrealized_pl_pct": -1.83
+      "unrealized_pl": -86.079461,
+      "unrealized_pl_pct": -1.73
     }
   ],
   "last_run": {
-    "time": "2026-12-24T18:46:23.036904+00:00",
+    "time": "2026-12-24T19:46:34.525152+00:00",
     "market_open": false,
     "account": {
-      "equity": 99307.53,
+      "equity": 99359.42,
       "cash": 50033.75,
-      "buying_power": 149341.28
+      "buying_power": 149393.17
     },
     "kind": "check",
     "summary": "Market closed. No trades."
@@ -398,8 +398,8 @@
     "input": 823030,
     "output": 233568
   },
-  "runs": 100,
-  "updated": "2026-12-24T18:46:23.036904+00:00",
+  "runs": 101,
+  "updated": "2026-12-24T19:46:34.525152+00:00",
   "journal": [
     {
       "time": "2026-12-07T16:27+00:00",
