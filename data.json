@@ -81,9 +81,9 @@
     },
     {
       "date": "2026-12-24",
-      "equity": 99287.13,
+      "equity": 99307.53,
       "cash": 50033.75,
-      "spy": 739.29
+      "spy": 740.08
     }
   ],
   "trades": [
@@ -345,63 +345,61 @@
     {
       "ticker": "AAPL",
       "qty": 20.062929266,
-      "market_value": 6920.607136,
+      "market_value": 6933.146466,
       "avg_entry": 346.797555,
-      "unrealized_pl": -37.16768,
-      "unrealized_pl_pct": -0.53
+      "unrealized_pl": -24.62835,
+      "unrealized_pl_pct": -0.35
     },
     {
       "ticker": "META",
       "qty": 10.638261404,
-      "market_value": 7829.654011,
+      "market_value": 7828.483802,
       "avg_entry": 650.849897,
-      "unrealized_pl": 905.742672,
-      "unrealized_pl_pct": 13.08
+      "unrealized_pl": 904.572463,
+      "unrealized_pl_pct": 13.06
     },
     {
       "ticker": "SPY",
       "qty": 33.561415599,
-      "market_value": 24811.283324,
+      "market_value": 24815.981922,
       "avg_entry": 740.00782,
-      "unrealized_pl": -24.42667,
-      "unrealized_pl_pct": -0.1
+      "unrealized_pl": -19.728072,
+      "unrealized_pl_pct": -0.08
     },
     {
       "ticker": "XLP",
       "qty": 53.985828645,
-      "market_value": 4800.149954,
+      "market_value": 4797.180733,
       "avg_entry": 92.44,
-      "unrealized_pl": -190.300046,
-      "unrealized_pl_pct": -3.81
+      "unrealized_pl": -193.269267,
+      "unrealized_pl_pct": -3.87
     },
     {
       "ticker": "XLV",
       "qty": 26.984157023,
-      "market_value": 4891.687985,
+      "market_value": 4898.9872,
       "avg_entry": 184.94,
-      "unrealized_pl": -98.762015,
-      "unrealized_pl_pct": -1.98
+      "unrealized_pl": -91.4628,
+      "unrealized_pl_pct": -1.83
     }
   ],
   "last_run": {
-    "time": "2026-12-24T17:46:23.130292+00:00",
-    "market_open": true,
+    "time": "2026-12-24T18:46:23.036904+00:00",
+    "market_open": false,
     "account": {
-      "equity": 99284.68,
+      "equity": 99307.53,
       "cash": 50033.75,
-      "buying_power": 149318.43
+      "buying_power": 149341.28
     },
     "kind": "check",
-    "summary": "Safety check: 2 stops in place, nothing to do.",
-    "orders": [],
-    "stops": []
+    "summary": "Market closed. No trades."
   },
   "tokens": {
     "input": 823030,
     "output": 233568
   },
-  "runs": 99,
-  "updated": "2026-12-24T17:46:23.130292+00:00",
+  "runs": 100,
+  "updated": "2026-12-24T18:46:23.036904+00:00",
   "journal": [
     {
       "time": "2026-12-07T16:27+00:00",
@@ -1607,6 +1605,62 @@
       [
         1798134360,
         99292.84
+      ],
+      [
+        1798134420,
+        99288.41
+      ],
+      [
+        1798134480,
+        99278.01
+      ],
+      [
+        1798134540,
+        99280.7
+      ],
+      [
+        1798134600,
+        99282.85
+      ],
+      [
+        1798134660,
+        99310.51
+      ],
+      [
+        1798134720,
+        99308.84
+      ],
+      [
+        1798134780,
+        99304.24
+      ],
+      [
+        1798134840,
+        99298.54
+      ],
+      [
+        1798134900,
+        99318.85
+      ],
+      [
+        1798134960,
+        99320.35
+      ],
+      [
+        1798135020,
+        99321.2
+      ],
+      [
+        1798135080,
+        99315.68
+      ],
+      [
+        1798135140,
+        99318.93
+      ],
+      [
+        1798135200,
+        99360.08
       ]
     ],
     "1W": [
