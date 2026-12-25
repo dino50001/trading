@@ -84,6 +84,12 @@
       "equity": 99324.56,
       "cash": 50033.75,
       "spy": 740.08
+    },
+    {
+      "date": "2026-12-25",
+      "equity": 99353.65,
+      "cash": 50033.74,
+      "spy": 740.08
     }
   ],
   "trades": [
@@ -345,26 +351,26 @@
     {
       "ticker": "AAPL",
       "qty": 20.062929266,
-      "market_value": 6933.948984,
+      "market_value": 6935.152759,
       "avg_entry": 346.797555,
-      "unrealized_pl": -23.825832,
-      "unrealized_pl_pct": -0.34
+      "unrealized_pl": -22.622057,
+      "unrealized_pl_pct": -0.33
     },
     {
       "ticker": "META",
       "qty": 10.638261404,
-      "market_value": 7825.398706,
+      "market_value": 7839.228446,
       "avg_entry": 650.849897,
-      "unrealized_pl": 901.487367,
-      "unrealized_pl_pct": 13.02
+      "unrealized_pl": 915.317107,
+      "unrealized_pl_pct": 13.22
     },
     {
       "ticker": "SPY",
       "qty": 33.561415599,
-      "market_value": 24823.701048,
+      "market_value": 24843.166669,
       "avg_entry": 740.00782,
-      "unrealized_pl": -12.008946,
-      "unrealized_pl_pct": -0.05
+      "unrealized_pl": 7.456675,
+      "unrealized_pl_pct": 0.03
     },
     {
       "ticker": "XLP",
@@ -377,19 +383,19 @@
     {
       "ticker": "XLV",
       "qty": 26.984157023,
-      "market_value": 4902.481648,
+      "market_value": 4897.084817,
       "avg_entry": 184.94,
-      "unrealized_pl": -87.968352,
-      "unrealized_pl_pct": -1.76
+      "unrealized_pl": -93.365183,
+      "unrealized_pl_pct": -1.87
     }
   ],
   "last_run": {
-    "time": "2026-12-24T20:46:24.196993+00:00",
+    "time": "2026-12-25T14:46:12.624246+00:00",
     "market_open": false,
     "account": {
-      "equity": 99324.56,
-      "cash": 50033.75,
-      "buying_power": 149358.31
+      "equity": 99353.65,
+      "cash": 50033.74,
+      "buying_power": 149387.39
     },
     "kind": "check",
     "summary": "Market closed. No trades."
@@ -398,8 +404,8 @@
     "input": 823030,
     "output": 233568
   },
-  "runs": 102,
-  "updated": "2026-12-24T20:46:24.196993+00:00",
+  "runs": 103,
+  "updated": "2026-12-25T14:46:12.624246+00:00",
   "journal": [
     {
       "time": "2026-12-07T16:27+00:00",
@@ -1853,6 +1859,10 @@
       [
         1798074000,
         99129.28
+      ],
+      [
+        1798149600,
+        99353.65
       ]
     ],
     "ALL": [
@@ -1915,6 +1925,10 @@
       [
         1798074000,
         99129.28
+      ],
+      [
+        1798149600,
+        99353.65
       ]
     ]
   },
