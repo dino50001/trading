@@ -113,6 +113,11 @@
    "t": "2026-12-28T17:47:16.333064+00:00",
    "e": 100356.59,
    "spy": 737.15
+  },
+  {
+   "t": "2026-12-28T18:46:51.549951+00:00",
+   "e": 100938.19,
+   "spy": 738.52
   }
  ],
  "trades": [
@@ -146,6 +151,22 @@
    "side": "buy",
    "qty": 267,
    "why": "Planned trigger met: above yesterday's high of about 52.0, SPY positive since the open, and chips recovering.",
+   "status": "filled"
+  },
+  {
+   "time": "2026-12-28T18:47:02.093776+00:00",
+   "ticker": "HOOD",
+   "side": "sell",
+   "qty": 201.0,
+   "why": "AI: out of this one",
+   "status": "filled"
+  },
+  {
+   "time": "2026-12-28T18:47:07.659487+00:00",
+   "ticker": "AVGO",
+   "side": "buy",
+   "qty": 37,
+   "why": "Replaces HOOD. Green on a down day despite the export news, at its day high and up 28% in 20 days.",
    "status": "filled"
   }
  ],
@@ -223,63 +244,71 @@
    "summary": "I kept all four positions at their current sizes. The market has steadied after the gap down, with SPY flat since the open and TQQQ rising over the last hour. HOOD is the weak spot at about 74, right on my exit level, but the market is not weakening with it, so I did not sell on a few cents' difference.",
    "plan": "I would sell HOOD if it is still below 74 next round and either SPY is negative over the last hour or HOOD keeps lagging a steady market, and would consider AVGO in its place if AVGO is still near its day high. I would sell TQQQ if it falls clearly below 52.0 with SPY negative since the open. I would trim PLTR or META if they make new lows for the day while SPY recovers.",
    "blocked": []
+  },
+  {
+   "time": "12/28 13:47",
+   "summary": "I swapped HOOD for AVGO because my planned trigger was met: HOOD is still just under 74 and flat since the open while SPY and TQQQ are at their day highs. AVGO is up on the day despite the chip export news and is at its day high. I kept PLTR, META and TQQQ at their current sizes because all three are in profit and at or near their day highs.",
+   "plan": "I would sell AVGO if it falls below today's open near 395, especially if chip stocks roll over on export news. I would sell TQQQ if it falls clearly below 52.0 with SPY negative since the open. I would trim PLTR or META if they make new lows for the day while SPY holds up. Otherwise I would hold.",
+   "blocked": [
+    "AVGO: cut to 15%"
+   ]
   }
  ],
  "positions": [
   {
-   "ticker": "HOOD",
-   "qty": 201.0,
-   "value": 14825.76,
-   "entry": 73.980846,
-   "price": 73.76,
-   "pl": -44.390046,
-   "pl_pct": -0.3
+   "ticker": "AVGO",
+   "qty": 37.0,
+   "value": 14832.19,
+   "entry": 400.91,
+   "price": 400.87,
+   "pl": -1.48,
+   "pl_pct": -0.01
   },
   {
    "ticker": "META",
    "qty": 47.0,
-   "value": 34206.6,
+   "value": 34398.125,
    "entry": 726.285745,
-   "price": 727.8,
-   "pl": 71.169985,
-   "pl_pct": 0.21
+   "price": 731.875,
+   "pl": 262.694985,
+   "pl_pct": 0.77
   },
   {
    "ticker": "PLTR",
    "qty": 170.0,
-   "value": 35010.089,
+   "value": 35222.3,
    "entry": 204.898353,
-   "price": 205.9417,
-   "pl": 177.36899,
-   "pl_pct": 0.51
+   "price": 207.19,
+   "pl": 389.57999,
+   "pl_pct": 1.12
   },
   {
    "ticker": "TQQQ",
    "qty": 267.0,
-   "value": 14204.667,
+   "value": 14345.8299,
    "entry": 52.63,
-   "price": 53.201,
-   "pl": 152.457,
-   "pl_pct": 1.08
+   "price": 53.7297,
+   "pl": 293.6199,
+   "pl_pct": 2.09
   }
  ],
  "ai_runs": {
   "date": "2026-12-28",
-  "n": 2,
-  "last": "2026-12-28T16:46:57.154677+00:00"
+  "n": 3,
+  "last": "2026-12-28T18:46:51.549951+00:00"
  },
  "tokens": {
-  "input": 71990,
-  "output": 7130
+  "input": 78178,
+  "output": 7876
  },
  "model": "claude-opus-5-6",
  "note": "",
  "stops": {
+  "AVGO": 368.8004,
   "TQQQ": 48.53156,
   "META": 685.0688,
-  "HOOD": 72.9192,
   "PLTR": 192.786
  },
- "cash": 2109.47,
- "updated": "2026-12-28T17:47:16.532596+00:00"
+ "cash": 2139.75,
+ "updated": "2026-12-28T18:47:08.435456+00:00"
 }
